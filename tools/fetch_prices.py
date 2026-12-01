@@ -9,11 +9,13 @@ prices-30.json: the last 30 trading days of closes, column style so it stays sma
   {"d": [oldest ... newest date], "c": {code: [close or null for each date]}}
 The app only downloads it to fill in days it missed.
 """
-import json, re, sys, time, datetime, pathlib, urllib.request
+import json, re, sys, time, datetime, pathlib, urllib.request, urllib.error, http.cookiejar
 
 # Main sources: the official sites' 每日收盤行情 data (the same data their web pages show). They have the day's
 # closes soon after the market closes. The open-data APIs below are the fallback; they are often hours late.
 TWSE_WEB = 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={ymd}&type=ALLBUT0999&response=json'
+# same report on TWSE's older path; tried when the main one refuses (it started answering 307 without a target / closing the connection on 2026-12-01)
+TWSE_WEB_OLD = 'https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={ymd}&type=ALLBUT0999'
 TPEX_WEB = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={y}/{m}/{d}&type=EW&response=json'
 TWSE = 'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'
 TPEX = 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'
@@ -91,13 +93,20 @@ def parse_web(j):
             out[code] = [round(close, 4), round(chg, 4) if chg is not None else None, name]
     return out, (d if out else None)
 
+# one cookie-keeping opener for the whole run: TWSE's front end may answer a first request with a cookie + redirect
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+HEADERS = {'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'zh-TW,zh;q=0.9,en;q=0.8',
+           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 habits-prices'}
+
 def get(url, tries=4):
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0 (habits-prices)'})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with OPENER.open(req, timeout=60) as r:
                 return json.loads(r.read().decode('utf-8-sig'))
-        except Exception:
+        except Exception as e:
+            if isinstance(e, urllib.error.HTTPError):  # say what the site answered, so a changed endpoint is easy to spot in the log
+                print('  ', url.split('?')[0], e.code, 'location:', e.headers.get('Location'), 'server:', e.headers.get('Server'))
             if i == tries - 1:
                 raise
             time.sleep(15 * (i + 1))
@@ -129,16 +138,17 @@ def save_history(d, p):
     if new != hist:
         path.write_text(json.dumps(new, ensure_ascii=False, separators=(',', ':')))
 
-def fetch_market(web, api, now):
-    """Closes for one market: the official site first, the open-data API if the site fails or has nothing yet."""
+def fetch_market(webs, api, now):
+    """Closes for one market: the official site first (each of its addresses), the open-data API if the site fails or has nothing yet."""
     errs = []
-    try:
-        got, d = parse_web(get(web.format(ymd=now.strftime('%Y%m%d'), y=now.year, m='%02d' % now.month, d='%02d' % now.day), tries=2))
-        if got:
-            return got, d, errs
-        errs.append('site: no data yet')
-    except Exception as e:
-        errs.append('site: ' + str(e))
+    for web in webs:
+        try:
+            got, d = parse_web(get(web.format(ymd=now.strftime('%Y%m%d'), y=now.year, m='%02d' % now.month, d='%02d' % now.day), tries=3))
+            if got:
+                return got, d, errs
+            errs.append('site: no data yet')
+        except Exception as e:
+            errs.append('site: ' + str(e))
     try:
         got, d = parse(get(api))
         return got, d, errs
@@ -149,8 +159,8 @@ def fetch_market(web, api, now):
 def main():
     p, dates, errs = {}, [], []
     now = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date()
-    for name, web, api in (('TWSE', TWSE_WEB, TWSE), ('TPEx', TPEX_WEB, TPEX)):
-        got, d, e = fetch_market(web, api, now)
+    for name, webs, api in (('TWSE', (TWSE_WEB, TWSE_WEB_OLD), TWSE), ('TPEx', (TPEX_WEB,), TPEX)):
+        got, d, e = fetch_market(webs, api, now)
         print(name, d, len(got), '; '.join(e))
         if not got:
             errs.append(name + ': ' + ' | '.join(e))
