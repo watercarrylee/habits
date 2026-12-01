@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5tiZgt35OOmjOglXZ2GhCgxfShS/dR3EU2vWdeSMtX0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MU1koe7PfBAO5CEldY8dNnZ1xxGvY8pIkQM5+pqPWKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2168,7 +2168,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.01-2';
+var APP_VER='2026.12.01-3';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -3564,7 +3564,7 @@ function pnlStats(y,m){
   var W=320,H=170,L=10,R=10,T=16,B=12;
   var K=gr==='d'?null:ks.map(function(k){var ps=per(k),pe=gr==='w'?wkEnd(ps):monthEndKey(ps),r=pnlKeys().filter(function(x){return x>=ps&&x<=pe&&x<=t;}).map(pnlAt),pb=prevPnlKey(ps),o=pb?pnlAt(pb):r[0];
     return {o:o,c:pnlAt(k),h:Math.max.apply(null,r.concat(o)),l:Math.min.apply(null,r.concat(o))};});
-  var rv=anySold()&&!db.settings.pnlNoReal?ks.map(realAt):null,all=vals.slice();if(rv)all=all.concat(rv);if(mcb&&mc.baseKey)all.push(mc.base);if(K)K.forEach(function(q){all.push(q.h,q.l);});
+  var rv=anySold()&&db.settings.pnlReal?ks.map(realAt):null,all=vals.slice();if(rv)all=all.concat(rv);if(mcb&&mc.baseKey)all.push(mc.base);if(K)K.forEach(function(q){all.push(q.h,q.l);});
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.12||Math.max(1,Math.abs(hi)*0.05);lo-=pad;hi+=pad;
   function X(i){return ks.length===1?W/2:L+i*(W-L-R)/(ks.length-1);}
   function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
@@ -5157,7 +5157,7 @@ function act(a,b){
       var bsl=(SUBS[bp]||[]).filter(function(x){return bsub[x];}).map(function(x){return x+' '+bsub[x];});
       toast(bp+' · '+br.lab+' 練了 '+bn+' 天'+(bsl.length?'（'+bsl.join('、')+'）':'')+(bl?' · 上次 '+shortMD(bl):' · 還沒練過'),3200);return;
     case 'pnlpt': ui.pnlSel=b.dataset.k;break;
-    case 'pnlreal': db.settings.pnlNoReal=!db.settings.pnlNoReal;if(!db.settings.pnlNoReal)delete db.settings.pnlNoReal;save();break;
+    case 'pnlreal': db.settings.pnlReal=!db.settings.pnlReal;if(!db.settings.pnlReal)delete db.settings.pnlReal;save();break;
     case 'prng': db.settings.pnlRng=b.dataset.v;ui.pnlSel=null;save();break;
     case 'pgran': db.settings.pnlGran=b.dataset.v==='d'?undefined:b.dataset.v;if(!db.settings.pnlGran)delete db.settings.pnlGran;ui.pnlSel=null;save();break;
     case 'stab': ui.statTab=b.dataset.v;break;
