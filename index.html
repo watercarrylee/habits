@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-J3wZ+jgxdAgfStu4+P9lxZTG2MS2AtzYdxFmffrO+VU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Acm7BqTJaK/0BHkQFdYQO1QLufBoAKTlJtAbrKETppM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -724,7 +724,7 @@ button.sum-card{text-align:left;color:var(--fg);cursor:pointer}
 .key.alt{background:var(--line)}
 .pnl-read{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .chart{display:block;width:100%;height:auto}
-.chart-x{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}.chart-x.ticks{display:block;position:relative;height:16px}.chart-x.ticks span{position:absolute;top:0;white-space:nowrap}.pgran{margin-bottom:10px}.ohlc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--chip);font-variant-numeric:tabular-nums}.ohlc span{display:flex;align-items:baseline;gap:8px;min-width:0}.ohlc small{font-size:12px;color:var(--muted)}.ohlc b{font-size:14px;font-weight:700;white-space:nowrap}.obrestore{margin-top:4px}.pgran button{height:32px;font-size:14px}
+.chart-x{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}.chart-x.ticks{display:block;position:relative;height:16px}.chart-x.ticks span{position:absolute;top:0;white-space:nowrap}.pgran{margin-bottom:10px}.prng{margin:-2px 0 10px}.prng button{font-size:13.5px}.ohlc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--chip);font-variant-numeric:tabular-nums}.ohlc span{display:flex;align-items:baseline;gap:8px;min-width:0}.ohlc small{font-size:12px;color:var(--muted)}.ohlc b{font-size:14px;font-weight:700;white-space:nowrap}.obrestore{margin-top:4px}.pgran button{height:32px;font-size:14px}
 .tile-v.sm{font-size:16px;white-space:nowrap}
 .switch{flex:0 0 auto;width:52px;height:32px;border-radius:16px;border:0;padding:3px;display:flex;justify-content:flex-start;background:var(--faint)}
 .switch[aria-checked="true"]{background:var(--good);justify-content:flex-end}
@@ -2167,7 +2167,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.11.28-1';
+var APP_VER='2026.12.01-1';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -2964,6 +2964,8 @@ function chg(v){return (v>0?'▲ ':v<0?'▼ ':'')+fmtN(v);}
 function pcls(v){return v>0?'up-t':v<0?'down-t':'';}
 function hid(){return !!db.settings.hideAmt;}
 function shortMD(k){var d=parseKey(k);return (d.getMonth()+1)+'/'+d.getDate();}
+function rangeChange(a,b){var ks=pnlKeys().filter(function(k){return k>=a&&k<=b;});if(!ks.length)return null;
+  var bk=prevPnlKey(a),base=bk?pnlAt(bk):pnlAt(ks[0]);return {keys:ks,baseKey:bk,base:base,change:pnlAt(ks[ks.length-1])-base,show:!!bk||ks.length>1};}
 function monthChange(y,m,endKey){
   var start=keyOf(new Date(y,m,1)),end=keyOf(new Date(y,m+1,0));if(endKey&&end>endKey)end=endKey;
   var ks=pnlKeys().filter(function(k){return k>=start&&k<=end;});
@@ -3540,15 +3542,20 @@ function vPnl(){
 function pnlStats(y,m){
   var t=todayKey(),h=hid(),end=keyOf(new Date(y,m+1,0));if(end>t)end=t;
   var now=new Date(),isCur=y===now.getFullYear()&&m===now.getMonth();
-  var mc=keyOf(new Date(y,m,1))>t?null:monthChange(y,m,end);
+  /* 日: a range — 近 30 天 (default), the month picked above, 近 90 天, or 自訂 from–to */
+  var rg=/^(30|m|90|c)$/.test(db.settings.pnlRng||'')?db.settings.pnlRng:'30',ra,rb;
+  if(rg==='30'){ra=addDays(t,-29);rb=t;}else if(rg==='90'){ra=addDays(t,-89);rb=t;}else if(rg==='c'){ra=isKey(db.settings.pnlA)?db.settings.pnlA:addDays(t,-29);rb=isKey(db.settings.pnlB)?db.settings.pnlB:t;if(rb>t)rb=t;if(rb<ra){var z0=ra;ra=rb;rb=z0;}}
+  var mc=rg==='m'?(keyOf(new Date(y,m,1))>t?null:monthChange(y,m,end)):rangeChange(ra,rb),RL=rg==='m'?'本月':rg==='c'?'區間':rg==='30'?'近 30 天':'近 90 天';
   /* 日 = this month's records; 週 = last record of each of the last 26 weeks; 月 = last record of each of the last 12 months */
   var gr=db.settings.pnlGran==='w'||db.settings.pnlGran==='m'?db.settings.pnlGran:'d';
-  var gseg='<div class="seg three pgran">'+[['d','日'],['w','週'],['m','月']].map(function(o){return '<button class="'+(gr===o[0]?'on':'')+'" data-act="pgran" data-v="'+o[0]+'" aria-pressed="'+(gr===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';
+  var gseg='<div class="seg three pgran">'+[['d','日'],['w','週'],['m','月']].map(function(o){return '<button class="'+(gr===o[0]?'on':'')+'" data-act="pgran" data-v="'+o[0]+'" aria-pressed="'+(gr===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>'+
+    (gr==='d'?'<div class="seg four prng">'+[['30','近 30 天'],['m','本月'],['90','近 90 天'],['c','自訂']].map(function(o){return '<button class="'+(rg===o[0]?'on':'')+'" data-act="prng" data-v="'+o[0]+'" aria-pressed="'+(rg===o[0])+'">'+(o[0]==='m'?(isCur?'本月':(m+1)+' 月'):o[1])+'</button>';}).join('')+'</div>'+
+      (rg==='c'?'<div class="txdates"><input id="pra" class="datein" type="date" max="'+t+'" value="'+ra+'" aria-label="開始日"><span>–</span><input id="prb" class="datein" type="date" max="'+t+'" value="'+rb+'" aria-label="結束日"></div>':''):'');
   var per=function(k){return gr==='w'?weekStartKey(k):k.slice(0,8)+'01';},ks;
   if(gr==='d')ks=mc?mc.keys:[];
   else{var from=gr==='w'?addDays(weekStartKey(t),-175):keyOf(new Date(now.getFullYear(),now.getMonth()-11,1)),grp={};
     pnlKeys().forEach(function(k){if(k>=from&&k<=t)grp[per(k)]=k;});ks=Object.keys(grp).sort().map(function(g){return grp[g];});}
-  if(!ks.length)return gseg+'<div class="empty"><div class="empty-t">'+(gr==='d'?'這個月沒有紀錄':'還沒有紀錄')+'</div><p>每天收盤後記下帳面上的未實現損益，這裡會畫出走勢。</p>'+
+  if(!ks.length)return gseg+'<div class="empty"><div class="empty-t">'+(gr==='d'?(rg==='m'?'這個月沒有紀錄':'這段期間沒有紀錄'):'還沒有紀錄')+'</div><p>每天收盤後記下帳面上的未實現損益，這裡會畫出走勢。</p>'+
     (isCur||gr!=='d'?'<button class="primary" data-act="pnlopen" data-k="'+t+'">輸入今天的數字</button>':'')+'</div>';
   var vals=ks.map(pnlAt),sel=ks.indexOf(ui.pnlSel);if(sel<0)sel=ks.length-1;
   var sk=ks[sel],sv=vals[sel],pk=gr==='d'?prevPnlKey(sk):sel>0?ks[sel-1]:prevPnlKey(per(sk)),sd=pk!=null?sv-pnlAt(pk):null,ds=parseKey(sk);
@@ -3560,10 +3567,10 @@ function pnlStats(y,m){
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.12||Math.max(1,Math.abs(hi)*0.05);lo-=pad;hi+=pad;
   function X(i){return ks.length===1?W/2:L+i*(W-L-R)/(ks.length-1);}
   function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
-  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(gr==='d'?(m+1)+'月':gr==='w'?'最近 26 週':'最近 12 個月')+pnlName()+'走勢，共 '+ks.length+' 個點">';
+  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(gr==='d'?(rg==='m'?(m+1)+'月':RL):gr==='w'?'最近 26 週':'最近 12 個月')+pnlName()+'走勢，共 '+ks.length+' 個點">';
   if(lo<0&&hi>0)svg+='<line x1="0" x2="'+W+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/><text x="'+(W-2)+'" y="'+(Y(0)-4).toFixed(1)+'" text-anchor="end" font-size="10" style="fill:var(--faint)">0</text>';
  if(mcb&&mc.baseKey)svg+='<line x1="0" x2="'+W+'" y1="'+Y(mc.base).toFixed(1)+'" y2="'+Y(mc.base).toFixed(1)+'" style="stroke:var(--faint)" stroke-width="1" stroke-dasharray="4 4"/>'+
-    '<text x="'+(W-2)+'" y="'+(Y(mc.base)-4).toFixed(1)+'" text-anchor="end" font-size="10" style="fill:var(--muted)">上月底'+(h?'':' '+sgn(mc.base))+'</text>';
+    '<text x="'+(W-2)+'" y="'+(Y(mc.base)-4).toFixed(1)+'" text-anchor="end" font-size="10" style="fill:var(--muted)">'+(rg==='m'?'上月底':'區間前')+(h?'':' '+sgn(mc.base))+'</text>';
   if(K){var cw=Math.max(3,Math.min(14,(W-L-R)/Math.max(1,ks.length-1)*0.62)),step=ks.length>1?(W-L-R)/(ks.length-1):W;
     ks.forEach(function(k,i){var q=K[i],x=X(i),col=q.c>q.o?'var(--up)':q.c<q.o?'var(--down)':'var(--faint)',yt=Y(Math.max(q.o,q.c)),yb=Y(Math.min(q.o,q.c));
       svg+='<g data-act="pnlpt" data-k="'+k+'" style="cursor:pointer">'+(i===sel?'<rect x="'+Math.max(0,x-step/2).toFixed(1)+'" y="'+T+'" width="'+(Math.min(W,x+step/2)-Math.max(0,x-step/2)).toFixed(1)+'" height="'+(H-T-B)+'" style="fill:var(--chip)" rx="3"/>':'')+
@@ -3609,9 +3616,9 @@ function pnlStats(y,m){
     '<div class="tile"><div class="tile-l">'+wl+'最高</div><div class="tile-v sm">'+(h?'••••':csgn(Math.max.apply(null,wv)))+'</div></div>'+
     '<div class="tile"><div class="tile-l">'+wl+'最低</div><div class="tile-v sm">'+(h?'••••':csgn(Math.min.apply(null,wv)))+'</div></div></div>';
   if(mc)s+='<div class="tiles">'+
-    '<div class="tile"><div class="tile-l">本月變動</div><div class="tile-v sm '+(h||!mc.show?'':pcls(mc.change))+'">'+(!mc.show?'—':h?'••••':cchg(mc.change))+'</div></div>'+
-    '<div class="tile"><div class="tile-l">本月最高</div><div class="tile-v sm">'+(h?'••••':csgn(Math.max.apply(null,mc.keys.map(pnlAt))))+'</div></div>'+
-    '<div class="tile"><div class="tile-l">本月最低</div><div class="tile-v sm">'+(h?'••••':csgn(Math.min.apply(null,mc.keys.map(pnlAt))))+'</div></div></div>';
+    '<div class="tile"><div class="tile-l">'+RL+'變動</div><div class="tile-v sm '+(h||!mc.show?'':pcls(mc.change))+'">'+(!mc.show?'—':h?'••••':cchg(mc.change))+'</div></div>'+
+    '<div class="tile"><div class="tile-l">'+RL+'最高</div><div class="tile-v sm">'+(h?'••••':csgn(Math.max.apply(null,mc.keys.map(pnlAt))))+'</div></div>'+
+    '<div class="tile"><div class="tile-l">'+RL+'最低</div><div class="tile-v sm">'+(h?'••••':csgn(Math.min.apply(null,mc.keys.map(pnlAt))))+'</div></div></div>';
   return s;
 }
 
@@ -4426,6 +4433,7 @@ function vFaq(){
 }
 /* ---------- 更新紀錄 (newest first; add one line per release) ---------- */
 var CHANGELOG=[
+ ['2026.11.28-1','11/28',['運動「進步」改成以健康為主：本週有氧、肌力訓練天數、主要肌群一眼看完','新增近 8 週持續度，和各部位變強了多少','每個動作的進步、有氧和配速收到最下面，點開才看']],
  ['2026.11.15-3','11/15',['「加到計劃」可以選肌群（例如上胸、中胸）','重訓可以設定「單邊／雙邊」：重量記一邊，訓練量自動 ×2；啞鈴預設單邊','這週訓練的部位圖旁會標 ×N，代表做了幾個動作']],
  ['2026.11.14-3','11/14',['「這週訓練」的部位改成肌肉小圖，建議還沒練的部位用虛線框','伸展排在練過的部位後面，今天那格更乾淨','下方的建議和說明文字放大，比較好讀']],
  ['2026.11.13-1','11/13',['背部新增 3 個啞鈴動作：俯身啞鈴反向飛鳥、窄肘俯身啞鈴划船、啞鈴上拉，都有動作圖']],
@@ -5135,6 +5143,7 @@ function act(a,b){
       var bsl=(SUBS[bp]||[]).filter(function(x){return bsub[x];}).map(function(x){return x+' '+bsub[x];});
       toast(bp+' · '+br.lab+' 練了 '+bn+' 天'+(bsl.length?'（'+bsl.join('、')+'）':'')+(bl?' · 上次 '+shortMD(bl):' · 還沒練過'),3200);return;
     case 'pnlpt': ui.pnlSel=b.dataset.k;break;
+    case 'prng': db.settings.pnlRng=b.dataset.v;ui.pnlSel=null;save();break;
     case 'pgran': db.settings.pnlGran=b.dataset.v==='d'?undefined:b.dataset.v;if(!db.settings.pnlGran)delete db.settings.pnlGran;ui.pnlSel=null;save();break;
     case 'stab': ui.statTab=b.dataset.v;break;
     case 'fpsel': if(!exById(id))return;ui.fpx=id;ui.top=true;break;
@@ -5245,6 +5254,7 @@ document.addEventListener('input',function(e){
   else if(ui.dv&&(el.id==='divcash'||el.id==='divstk')){ui.dv[el.id==='divcash'?'cash':'stk']=el.value;divSync();}
   else if(ui.dv&&el.id==='divamt'){ui.dv.amt=el.value.replace(/[^0-9]/g,'');ui.dv.touched=true;}
   else if(ui.dv&&el.id==='divd'){if(isKey(el.value))ui.dv.d=el.value;}
+  else if((el.id==='pra'||el.id==='prb')&&isKey(el.value)){db.settings[el.id==='pra'?'pnlA':'pnlB']=el.value;save();ui.pnlSel=null;render();}
   else if((el.id==='txa'||el.id==='txb')&&isKey(el.value)){ui[el.id==='txa'?'txA':'txB']=el.value;ui.soldAll=false;render();}
   else if(ui.bf&&el.id==='bftext'){ui.bf.text=el.value;}
   else if(ui.bf&&el.id==='pfwho'){ui.bf.who=el.value;}

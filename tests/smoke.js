@@ -1238,7 +1238,7 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     await hp.click('[data-tab=inv]');
     const sp = await hp.$eval('.pnl-read', e => e.innerText);
     ok(sp.includes('+10.00%') && sp.includes('帳面變化') && sp.includes('+4.76%'), 'stats panel shows both percentages');
-    ok((await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('週變動') && (await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('本月變動'), 'trend shows a week row above the month row');
+    ok((await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('週變動') && (await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('近 30 天變動'), 'trend shows a week row above the range row (default 近 30 天)');
     await hp.click('[data-act=pgran][data-v=w]');
     ok((await hp.$eval('.pnl-read', e => e.innerText)).includes('本週損益') && (await db(hp)).settings.pnlGran === 'w', 'week view: one point per week, 本週損益');
     const oh = await hp.$eval('.ohlc', e => e.innerText); ok(['開', '高', '低', '收'].every(x => oh.includes(x)) && oh.includes('+200,000'), 'week view draws K bars with open/high/low/close (' + oh.replace(/\n/g, ' ') + ')');
@@ -1246,6 +1246,9 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     ok((await hp.$eval('.pnl-read', e => e.innerText)).includes('本月損益') && (await hp.$$('[data-act=pnlpt]')).length >= 1, 'month view: one point per month, 本月損益');
     await hp.click('[data-act=pgran][data-v=d]');
     ok((await hp.$$('.chart-x.ticks span')).length >= 1 && !('pnlGran' in (await db(hp)).settings), 'day view with weekly date ticks');
+    await hp.click('[data-act=prng][data-v=m]'); ok((await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('本月變動') && (await db(hp)).settings.pnlRng === 'm', 'range: 本月 keeps the calendar-month view');
+    await hp.click('[data-act=prng][data-v=c]'); ok(!!(await hp.$('#pra')) && !!(await hp.$('#prb')) && (await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('區間變動'), 'range: 自訂 shows from–to dates');
+    await hp.click('[data-act=prng][data-v="30"]');
     await done(hp, 'holdings back-fill');
   }
 
