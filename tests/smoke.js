@@ -1249,6 +1249,8 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     await hp.click('[data-act=prng][data-v=m]'); ok((await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('本月變動') && (await db(hp)).settings.pnlRng === 'm', 'range: 本月 keeps the calendar-month view');
     await hp.click('[data-act=prng][data-v=c]'); ok(!!(await hp.$('#pra')) && !!(await hp.$('#prb')) && (await hp.$eval('[data-pblk=trend]', e => e.innerText)).includes('區間變動'), 'range: 自訂 shows from–to dates');
     await hp.click('[data-act=prng][data-v="30"]');
+    { const tr = await hp.$eval('[data-pblk=trend]', e => e.innerText); const nb = (await db(hp)).buys || [];
+      ok(nb.length ? /買賣金額/.test(tr) && !!(await hp.$('.bchart rect')) : !(await hp.$('.bchart')), 'trend: buy/sell amount bars when there are buys (' + nb.length + ')'); }
     await done(hp, 'holdings back-fill');
   }
 
