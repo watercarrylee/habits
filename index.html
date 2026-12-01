@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MU1koe7PfBAO5CEldY8dNnZ1xxGvY8pIkQM5+pqPWKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-C9lKPFkg0hkSpi/YixUqgcTXkhX/IvqROtQ/RnCJcAI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2168,7 +2168,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.01-3';
+var APP_VER='2026.12.01-4';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -3593,10 +3593,13 @@ function pnlStats(y,m){
       var by=(db.buys||[]).filter(function(x){return x.d>=r[0]&&x.d<=r[1];}).reduce(function(a,x){return a+(x.amt||0);},0),
         se=db.sold.filter(function(x){return x.d>=r[0]&&x.d<=r[1]&&!x.bf;}).reduce(function(a,x){return a+(x.shares>0&&x.px>0?Math.round(x.px*x.shares):0);},0);return [by,se];}),
     bmx=Math.max.apply(null,BU.map(function(q){return Math.max(q[0],q[1]);}).concat(0)),bsvg='',BTX='';
-  if(bmx>0){var BH=64,mid=BU.some(function(q){return q[1];})?BH*0.62:BH-4,bw=Math.max(3,Math.min(16,(W-L-R)/Math.max(1,ks.length-1)*0.55));
+  /* scale: a day far above the rest (> 2× the next biggest) is capped at the top with a ≈ mark, so ordinary days stay readable */
+  var bvs=[];BU.forEach(function(q){if(q[0])bvs.push(q[0]);if(q[1])bvs.push(q[1]);});bvs.sort(function(a,b){return b-a;});var bcap=bvs.length>1&&bvs[0]>bvs[1]*2?bvs[1]*1.15:bmx;
+  if(bmx>0){var hasS=BU.some(function(q){return q[1];}),hasB=BU.some(function(q){return q[0];}),BH=96,mid=hasS&&hasB?BH*0.55:hasS?4:BH-4,bw=Math.max(3,Math.min(16,(W-L-R)/Math.max(1,ks.length-1)*0.55));
     bsvg='<svg class="chart bchart" viewBox="0 0 '+W+' '+BH+'" role="img" aria-label="'+(gr==='d'?'每日':gr==='w'?'每週':'每月')+'買賣金額"><line x1="0" x2="'+W+'" y1="'+mid+'" y2="'+mid+'" style="stroke:var(--line)" stroke-width="1"/>';
-    BU.forEach(function(q,i){var x=X(i);if(q[0])bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+(mid-q[0]/bmx*(mid-4)).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,q[0]/bmx*(mid-4)).toFixed(1)+'" rx="1.5" style="fill:var(--up)'+(i===sel?'':';opacity:.55')+'"/>';
-      if(q[1])bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+mid+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,q[1]/bmx*(BH-mid-2)).toFixed(1)+'" rx="1.5" style="fill:var(--down)'+(i===sel?'':';opacity:.55')+'"/>';});
+    var bh=function(v,room){return Math.max(1.5,Math.min(1,v/bcap)*room);},brk=function(x,y){return '<path d="M'+(x-bw/2-1).toFixed(1)+' '+(y+1).toFixed(1)+'l'+(bw+2).toFixed(1)+' -3M'+(x-bw/2-1).toFixed(1)+' '+(y+4).toFixed(1)+'l'+(bw+2).toFixed(1)+' -3" style="stroke:var(--surface)" stroke-width="1.6"/>';};
+    BU.forEach(function(q,i){var x=X(i);if(q[0]){var h0=bh(q[0],mid-4);bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+(mid-h0).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h0.toFixed(1)+'" rx="1.5" style="fill:var(--up)'+(i===sel?'':';opacity:.55')+'"/>'+(q[0]>bcap?brk(x,mid-h0*0.55):'');}
+      if(q[1]){var h1=bh(q[1],BH-mid-2);bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+mid+'" width="'+bw.toFixed(1)+'" height="'+h1.toFixed(1)+'" rx="1.5" style="fill:var(--down)'+(i===sel?'':';opacity:.55')+'"/>'+(q[1]>bcap?brk(x,mid+h1*0.45):'');}});
     bsvg+='</svg>';
     var bq=BU[sel],bl=gr==='d'?(sel&&ks[sel-1]!==addDays(sk,-1)?shortMD(bkOf(sel)[0])+'–'+shortMD(sk):shortMD(sk)):gr==='w'?'那週':'那月';
     var bq=BU[sel];BTX=bq[0]||bq[1]?'<div class="pnl-trd">'+(bq[0]?'買進 <b class="up">'+(h?'••••':csgn(bq[0]).replace('+',''))+'</b>':'')+(bq[1]?(bq[0]?'　':'')+'賣出 <b class="down">'+(h?'••••':csgn(bq[1]).replace('+',''))+'</b>':'')+'</div>':'';}
@@ -3609,7 +3612,7 @@ function pnlStats(y,m){
     if(gr==='d'){if(!i||weekStartKey(k)!==weekStartKey(ks[i-1]))lab=shortMD(k);}
     else if(gr==='w'){if(!i||k.slice(0,7)!==ks[i-1].slice(0,7))lab=(parseKey(k).getMonth()+1)+'月';}
     else lab=(parseKey(k).getMonth()+1)+'月';
-    if(lab&&X(i)-lastX>=30){tk.push([X(i)/W*100,lab]);lastX=X(i);}});
+    if(lab&&X(i)-lastX>=(tk.length===1&&tk[0][0]<6?56:44)&&(i===ks.length-1||X(i)<=W-R-20||!tk.length)){tk.push([X(i)/W*100,lab]);lastX=X(i);}});
   var ticks='<div class="chart-x ticks">'+tk.map(function(q){return '<span style="left:'+q[0].toFixed(1)+'%;transform:translateX('+(q[0]<6?'0':q[0]>94?'-100%':'-50%')+')">'+q[1]+'</span>';}).join('')+'</div>';
   var s=gseg+'<div class="panel"><div class="pnl-read"><div><div class="pnl-l">'+pl+'</div>'+
     '<div class="pnl-v sm '+(h?'':pcls(sv))+'">'+(h?MASK:sgn(sv))+pctTag(pnlPct(sk),h)+'</div></div>'+
