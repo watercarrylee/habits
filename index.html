@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Acm7BqTJaK/0BHkQFdYQO1QLufBoAKTlJtAbrKETppM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-STENBVo7u4k7D6E1leg5q1TFNnbtu798fqSqq8xBqxo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -724,7 +724,7 @@ button.sum-card{text-align:left;color:var(--fg);cursor:pointer}
 .key.alt{background:var(--line)}
 .pnl-read{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .chart{display:block;width:100%;height:auto}
-.chart-x{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}.chart-x.ticks{display:block;position:relative;height:16px}.chart-x.ticks span{position:absolute;top:0;white-space:nowrap}.pgran{margin-bottom:10px}.prng{margin:-2px 0 10px}.prng button{font-size:13.5px}.ohlc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--chip);font-variant-numeric:tabular-nums}.ohlc span{display:flex;align-items:baseline;gap:8px;min-width:0}.ohlc small{font-size:12px;color:var(--muted)}.ohlc b{font-size:14px;font-weight:700;white-space:nowrap}.obrestore{margin-top:4px}.pgran button{height:32px;font-size:14px}
+.chart-x{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}.chart-x.ticks{display:block;position:relative;height:16px}.chart-x.ticks span{position:absolute;top:0;white-space:nowrap}.pgran{margin-bottom:10px}.prng{margin:-2px 0 10px}.bchart{margin-top:6px}.bchart-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.bchart-h b{font-size:14px}.bchart-h span{color:var(--muted)}.bchart-h em{font-style:normal;font-weight:800}.bchart-h em.up{color:var(--up)}.bchart-h em.down{color:var(--down)}.pnl-lg i.lg-buy,.pnl-lg i.lg-sell{display:inline-block;width:10px!important;height:10px!important;border:0!important;border-radius:2px;background:var(--up);margin-right:4px}.pnl-lg i.lg-sell{background:var(--down)}.prng button{font-size:13.5px}.ohlc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--chip);font-variant-numeric:tabular-nums}.ohlc span{display:flex;align-items:baseline;gap:8px;min-width:0}.ohlc small{font-size:12px;color:var(--muted)}.ohlc b{font-size:14px;font-weight:700;white-space:nowrap}.obrestore{margin-top:4px}.pgran button{height:32px;font-size:14px}
 .tile-v.sm{font-size:16px;white-space:nowrap}
 .switch{flex:0 0 auto;width:52px;height:32px;border-radius:16px;border:0;padding:3px;display:flex;justify-content:flex-start;background:var(--faint)}
 .switch[aria-checked="true"]{background:var(--good);justify-content:flex-end}
@@ -3587,6 +3587,19 @@ function pnlStats(y,m){
   if(rv){var rd='M'+X(0).toFixed(1)+' '+Y(rv[0]).toFixed(1);for(var ri=1;ri<ks.length;ri++)rd+=' H'+X(ri).toFixed(1)+(rv[ri]!==rv[ri-1]?' V'+Y(rv[ri]).toFixed(1):'');
     if(ks.length===1)rd+=' h1';svg+='<path class="real-ln" d="'+rd+'" fill="none" style="stroke:var(--good)" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>';}
   svg+='</svg>';
+  /* 每日買進: a bar per plotted day (or per week/month bar), the money put in on those days; sells hang below */
+  var bkOf=function(i){var a=gr==='d'?(i?addDays(ks[i-1],1):ks[i]):per(ks[i]),b=gr==='d'?ks[i]:ks[i];return [a,b];},BU=ks.map(function(k,i){var r=bkOf(i);if(gr!=='d'){r[0]=per(k);r[1]=gr==='w'?wkEnd(r[0]):monthEndKey(r[0]);}
+      var by=(db.buys||[]).filter(function(x){return x.d>=r[0]&&x.d<=r[1];}).reduce(function(a,x){return a+(x.amt||0);},0),
+        se=db.sold.filter(function(x){return x.d>=r[0]&&x.d<=r[1]&&!x.bf;}).reduce(function(a,x){return a+(x.shares>0&&x.px>0?Math.round(x.px*x.shares):0);},0);return [by,se];}),
+    bmx=Math.max.apply(null,BU.map(function(q){return Math.max(q[0],q[1]);}).concat(0)),bsvg='';
+  if(bmx>0){var BH=64,mid=BU.some(function(q){return q[1];})?BH*0.62:BH-4,bw=Math.max(3,Math.min(16,(W-L-R)/Math.max(1,ks.length-1)*0.55));
+    bsvg='<svg class="chart bchart" viewBox="0 0 '+W+' '+BH+'" role="img" aria-label="每日買進金額"><line x1="0" x2="'+W+'" y1="'+mid+'" y2="'+mid+'" style="stroke:var(--line)" stroke-width="1"/>';
+    BU.forEach(function(q,i){var x=X(i);if(q[0])bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+(mid-q[0]/bmx*(mid-4)).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,q[0]/bmx*(mid-4)).toFixed(1)+'" rx="1.5" style="fill:var(--up)'+(i===sel?'':';opacity:.55')+'"/>';
+      if(q[1])bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+mid+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,q[1]/bmx*(BH-mid-2)).toFixed(1)+'" rx="1.5" style="fill:var(--down)'+(i===sel?'':';opacity:.55')+'"/>';});
+    bsvg+='</svg>';
+    var bq=BU[sel],bl=gr==='d'?(sel&&ks[sel-1]!==addDays(sk,-1)?shortMD(bkOf(sel)[0])+'–'+shortMD(sk):shortMD(sk)):gr==='w'?'那週':'那月';
+    bsvg='<div class="bchart-h"><b>每日買進</b><span>'+bl+'：'+(bq[0]?'買進 <em class="up">'+(h?'••••':csgn(bq[0]).replace('+',''))+'</em>':'沒有買進')+(bq[1]?'・賣出 <em class="down">'+(h?'••••':csgn(bq[1]).replace('+',''))+'</em>':'')+'</span></div>'+bsvg+
+      '<div class="pnl-lg"><span><i class="lg-buy"></i>買進金額</span>'+(BU.some(function(q){return q[1];})?'<span><i class="lg-sell"></i>賣出金額</span>':'')+'<span class="muted">最高 '+(h?'••••':csgn(bmx).replace('+',''))+'</span></div>';}
   var hiV=Math.max.apply(null,vals),loV=Math.min.apply(null,vals);
   var curP=per(sk)===per(t),pl=gr==='d'?(ds.getMonth()+1)+'/'+ds.getDate()+' 週'+WD[ds.getDay()]+' 的'+pnlName():
     gr==='w'?(curP?'本週':shortMD(per(sk))+' 那週')+'的'+pnlName()+'（'+shortMD(sk)+'）':(curP?'本月':(ds.getMonth()+1)+' 月')+'的'+pnlName()+'（'+shortMD(sk)+'）';
@@ -3606,7 +3619,7 @@ function pnlStats(y,m){
       return '<div class="pnl-brk"><div><span>未實現</span><b class="'+(h?'':pcls(dU))+'">'+(h?'••••':chg(dU))+'</b></div><div><span>已實現</span><b class="'+(h?'':pcls(dR))+'">'+(h?'••••':chg(dR))+'</b><em>'+(nm.length>2?nm.slice(0,2).join('、')+' 等 '+nm.length+' 筆':nm.join('、'))+'</em></div></div>';})()+
     (anySold()?'<div class="tri pnl-tri'+(divAt(sk)?'':' two')+'"><div><span>已實現</span><b class="'+(h?'':pcls(realAt(sk)))+'">'+(h?'••••':sgn(realAt(sk)))+'</b></div>'+(divAt(sk)?'<div><span>其中股利</span><b class="'+(h?'':pcls(divAt(sk)))+'">'+(h?'••••':sgn(divAt(sk)))+'</b></div>':'')+'<div><span>未實現</span><b class="'+(h?'':pcls(unAt(sk)))+'">'+(h?'••••':sgn(unAt(sk)))+'</b></div></div>':'')+
     (K?'<div class="ohlc">'+[['開',K[sel].o],['高',K[sel].h],['低',K[sel].l],['收',K[sel].c]].map(function(q){return '<span><small>'+q[0]+'</small><b class="'+(h?'':pcls(q[1]))+'">'+(h?'••••':sgn(q[1]))+'</b></span>';}).join('')+'</div>':'')+
-    svg+ticks+(rv?'<div class="pnl-lg"><span><i class="lg-tot"></i>總損益</span><span><i class="lg-real"></i>已實現</span></div>':'')+
+    svg+ticks+bsvg+(rv?'<div class="pnl-lg"><span><i class="lg-tot"></i>總損益</span><span><i class="lg-real"></i>已實現</span></div>':'')+
     '<p class="small muted">'+(anySold()?'總損益＝已實現（賣出落袋＋股利）＋未實現（還在手上的帳面損益）。':'')+(gr==='d'?(anySold()?'每個點是那天收盤後的總損益':'每個點是你那天記下的未實現損益')+'（不是即時股價），只畫有記錄的日子，點圓點看那一天。':gr==='w'?'每根 K 棒是一週（最近 26 週）：開＝上週最後一筆，收＝這週最後一筆，高低是這週紀錄的最高和最低。點 K 棒看那一週。':'每根 K 棒是一個月（最近 12 個月）：開＝上個月最後一筆，收＝這個月最後一筆，高低是這個月紀錄的最高和最低。點 K 棒看那個月。')+'</p></div>';
   /* the week of the selected point (本週 when it is this week); change is against the last record before that Monday */
   var ws=weekStartKey(sk),we=wkEnd(ws);if(we>t)we=t;var wk=pnlKeys().filter(function(k){return k>=ws&&k<=we;}),wbk=prevPnlKey(ws);
