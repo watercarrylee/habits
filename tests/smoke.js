@@ -926,7 +926,9 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     ok(d.logs[T] && d.logs[T].pnl === 140000, 'sell: 未實現 recalculated with the remaining shares');
     ok(/\+239,500/.test(await hp.innerText('.pnl-read')), 'sell: chart shows 總損益 = 已實現 + 未實現');
     ok(/已實現\s+\+99,500/.test(await hp.innerText('.pnl-tri')), 'sell: 已實現 tile in the P&L card');
-    ok(!!(await hp.$('.real-ln')) && !!(await hp.$('.pnl-lg')), 'sell: chart draws the 已實現 dashed line with a legend');
+    ok(!(await hp.$('.real-ln')) && !!(await hp.$('.pnl-lg [data-act=pnlreal]')), 'sell: 已實現 line is off by default, the legend can turn it on');
+    await hp.click('.pnl-lg [data-act=pnlreal]'); ok(!!(await hp.$('.real-ln')) && (await db(hp)).settings.pnlReal === true, 'sell: tapping 已實現 draws the dashed line');
+    ok(/賣出/.test(await hp.$eval('.pnl-lg', e => e.innerText)) && !!(await hp.$('.bchart rect')), 'sell: volume-style bars with a 賣出 legend');
     ok(/交易紀錄/.test(await hp.innerText('main')) && (await hp.$$('.sold-row')).length === 1, 'sell: 交易紀錄 list');
     await hp.click('[data-act=sellnew]'); await hp.click('[data-act=sellpick][data-id=h2]'); await hp.click('[data-act=sellsign][data-v="1"]'); await hp.fill('#sellamt', '500');
     await hp.click('[data-act=sellsave]'); await hp.waitForTimeout(300); d = await db(hp);

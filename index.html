@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NoLBkluUG7HTzR0QLfCNJ2CVVulPjKtfWXlcRCA0gjg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MU1koe7PfBAO5CEldY8dNnZ1xxGvY8pIkQM5+pqPWKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -724,7 +724,8 @@ button.sum-card{text-align:left;color:var(--fg);cursor:pointer}
 .key.alt{background:var(--line)}
 .pnl-read{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .chart{display:block;width:100%;height:auto}
-.chart-x{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}.chart-x.ticks{display:block;position:relative;height:16px}.chart-x.ticks span{position:absolute;top:0;white-space:nowrap}.pgran{margin-bottom:10px}.prng{margin:-2px 0 10px}.bchart{margin-top:6px}.bchart-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.bchart-h b{font-size:14px}.bchart-h span{color:var(--muted)}.bchart-h em{font-style:normal;font-weight:800}.bchart-h em.up{color:var(--up)}.bchart-h em.down{color:var(--down)}.pnl-lg i.lg-buy,.pnl-lg i.lg-sell{display:inline-block;width:10px!important;height:10px!important;border:0!important;border-radius:2px;background:var(--up);margin-right:4px}.pnl-lg i.lg-sell{background:var(--down)}.prng button{font-size:13.5px}.ohlc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--chip);font-variant-numeric:tabular-nums}.ohlc span{display:flex;align-items:baseline;gap:8px;min-width:0}.ohlc small{font-size:12px;color:var(--muted)}.ohlc b{font-size:14px;font-weight:700;white-space:nowrap}.obrestore{margin-top:4px}.pgran button{height:32px;font-size:14px}
+.chart-x{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}.chart-x.ticks{display:block;position:relative;height:16px}.chart-x.ticks span{position:absolute;top:0;white-space:nowrap}.pgran{margin-bottom:10px}.prng{margin:-2px 0 10px}.bchart{margin-top:-6px;display:block}.pnl-trd{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap}.pnl-trd b{font-weight:800}.pnl-trd b.up{color:var(--up)}.pnl-trd b.down{color:var(--down)}.bchart-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;padding-top:4px;border-top:1px dashed var(--line);font-size:12px}.bchart-h b{font-size:12px;color:var(--muted);font-weight:700}
+.lgtog{border:0;background:none;padding:0;font:inherit;color:inherit;display:inline-flex;align-items:center;cursor:pointer}.lgtog.off{opacity:.45;text-decoration:line-through}.bchart-h span{color:var(--muted)}.bchart-h em{font-style:normal;font-weight:800}.bchart-h em.up{color:var(--up)}.bchart-h em.down{color:var(--down)}.pnl-lg i.lg-buy,.pnl-lg i.lg-sell{display:inline-block;width:10px!important;height:10px!important;border:0!important;border-radius:2px;background:var(--up);margin-right:4px}.pnl-lg i.lg-sell{background:var(--down)}.prng button{font-size:13.5px}.ohlc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--chip);font-variant-numeric:tabular-nums}.ohlc span{display:flex;align-items:baseline;gap:8px;min-width:0}.ohlc small{font-size:12px;color:var(--muted)}.ohlc b{font-size:14px;font-weight:700;white-space:nowrap}.obrestore{margin-top:4px}.pgran button{height:32px;font-size:14px}
 .tile-v.sm{font-size:16px;white-space:nowrap}
 .switch{flex:0 0 auto;width:52px;height:32px;border-radius:16px;border:0;padding:3px;display:flex;justify-content:flex-start;background:var(--faint)}
 .switch[aria-checked="true"]{background:var(--good);justify-content:flex-end}
@@ -2167,7 +2168,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.01-2';
+var APP_VER='2026.12.01-3';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -3563,7 +3564,7 @@ function pnlStats(y,m){
   var W=320,H=170,L=10,R=10,T=16,B=12;
   var K=gr==='d'?null:ks.map(function(k){var ps=per(k),pe=gr==='w'?wkEnd(ps):monthEndKey(ps),r=pnlKeys().filter(function(x){return x>=ps&&x<=pe&&x<=t;}).map(pnlAt),pb=prevPnlKey(ps),o=pb?pnlAt(pb):r[0];
     return {o:o,c:pnlAt(k),h:Math.max.apply(null,r.concat(o)),l:Math.min.apply(null,r.concat(o))};});
-  var rv=anySold()?ks.map(realAt):null,all=vals.slice();if(rv)all=all.concat(rv);if(mcb&&mc.baseKey)all.push(mc.base);if(K)K.forEach(function(q){all.push(q.h,q.l);});
+  var rv=anySold()&&db.settings.pnlReal?ks.map(realAt):null,all=vals.slice();if(rv)all=all.concat(rv);if(mcb&&mc.baseKey)all.push(mc.base);if(K)K.forEach(function(q){all.push(q.h,q.l);});
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.12||Math.max(1,Math.abs(hi)*0.05);lo-=pad;hi+=pad;
   function X(i){return ks.length===1?W/2:L+i*(W-L-R)/(ks.length-1);}
   function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B);}
@@ -3591,15 +3592,14 @@ function pnlStats(y,m){
   var bkOf=function(i){var a=gr==='d'?(i?addDays(ks[i-1],1):ks[i]):per(ks[i]),b=gr==='d'?ks[i]:ks[i];return [a,b];},BU=ks.map(function(k,i){var r=bkOf(i);if(gr!=='d'){r[0]=per(k);r[1]=gr==='w'?wkEnd(r[0]):monthEndKey(r[0]);}
       var by=(db.buys||[]).filter(function(x){return x.d>=r[0]&&x.d<=r[1];}).reduce(function(a,x){return a+(x.amt||0);},0),
         se=db.sold.filter(function(x){return x.d>=r[0]&&x.d<=r[1]&&!x.bf;}).reduce(function(a,x){return a+(x.shares>0&&x.px>0?Math.round(x.px*x.shares):0);},0);return [by,se];}),
-    bmx=Math.max.apply(null,BU.map(function(q){return Math.max(q[0],q[1]);}).concat(0)),bsvg='';
+    bmx=Math.max.apply(null,BU.map(function(q){return Math.max(q[0],q[1]);}).concat(0)),bsvg='',BTX='';
   if(bmx>0){var BH=64,mid=BU.some(function(q){return q[1];})?BH*0.62:BH-4,bw=Math.max(3,Math.min(16,(W-L-R)/Math.max(1,ks.length-1)*0.55));
     bsvg='<svg class="chart bchart" viewBox="0 0 '+W+' '+BH+'" role="img" aria-label="'+(gr==='d'?'每日':gr==='w'?'每週':'每月')+'買賣金額"><line x1="0" x2="'+W+'" y1="'+mid+'" y2="'+mid+'" style="stroke:var(--line)" stroke-width="1"/>';
     BU.forEach(function(q,i){var x=X(i);if(q[0])bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+(mid-q[0]/bmx*(mid-4)).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,q[0]/bmx*(mid-4)).toFixed(1)+'" rx="1.5" style="fill:var(--up)'+(i===sel?'':';opacity:.55')+'"/>';
       if(q[1])bsvg+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+mid+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,q[1]/bmx*(BH-mid-2)).toFixed(1)+'" rx="1.5" style="fill:var(--down)'+(i===sel?'':';opacity:.55')+'"/>';});
     bsvg+='</svg>';
     var bq=BU[sel],bl=gr==='d'?(sel&&ks[sel-1]!==addDays(sk,-1)?shortMD(bkOf(sel)[0])+'–'+shortMD(sk):shortMD(sk)):gr==='w'?'那週':'那月';
-    bsvg='<div class="bchart-h"><b>'+(gr==='d'?'每日':gr==='w'?'每週':'每月')+'買賣金額</b><span>'+bl+'：'+(bq[0]||bq[1]?(bq[0]?'買進 <em class="up">'+(h?'••••':csgn(bq[0]).replace('+',''))+'</em>':''):'沒有買賣')+(bq[1]?(bq[0]?'・':'')+'賣出 <em class="down">'+(h?'••••':csgn(bq[1]).replace('+',''))+'</em>':'')+'</span></div>'+bsvg+
-      '<div class="pnl-lg"><span><i class="lg-buy"></i>買進</span>'+(BU.some(function(q){return q[1];})?'<span><i class="lg-sell"></i>賣出</span>':'')+'<span class="muted">最高 '+(h?'••••':csgn(bmx).replace('+',''))+'</span></div>';}
+    var bq=BU[sel];BTX=bq[0]||bq[1]?'<div class="pnl-trd">'+(bq[0]?'買進 <b class="up">'+(h?'••••':csgn(bq[0]).replace('+',''))+'</b>':'')+(bq[1]?(bq[0]?'　':'')+'賣出 <b class="down">'+(h?'••••':csgn(bq[1]).replace('+',''))+'</b>':'')+'</div>':'';}
   var hiV=Math.max.apply(null,vals),loV=Math.min.apply(null,vals);
   var curP=per(sk)===per(t),pl=gr==='d'?(ds.getMonth()+1)+'/'+ds.getDate()+' 週'+WD[ds.getDay()]+' 的'+pnlName():
     gr==='w'?(curP?'本週':shortMD(per(sk))+' 那週')+'的'+pnlName()+'（'+shortMD(sk)+'）':(curP?'本月':(ds.getMonth()+1)+' 月')+'的'+pnlName()+'（'+shortMD(sk)+'）';
@@ -3613,13 +3613,14 @@ function pnlStats(y,m){
   var ticks='<div class="chart-x ticks">'+tk.map(function(q){return '<span style="left:'+q[0].toFixed(1)+'%;transform:translateX('+(q[0]<6?'0':q[0]>94?'-100%':'-50%')+')">'+q[1]+'</span>';}).join('')+'</div>';
   var s=gseg+'<div class="panel"><div class="pnl-read"><div><div class="pnl-l">'+pl+'</div>'+
     '<div class="pnl-v sm '+(h?'':pcls(sv))+'">'+(h?MASK:sgn(sv))+pctTag(pnlPct(sk),h)+'</div></div>'+
-    '<div class="pnl-l" style="text-align:right">'+rl+'<br><b style="font-size:14px" class="'+(h||sd==null?'':pcls(sd))+'">'+(sd==null?'—':h?'••••':chg(sd))+'</b>'+(pk&&dayPct(sk,pk)!=null?'<br><span class="'+(h?'':pcls(sd))+'" style="font-size:12px">'+(h?'••%':pctS(dayPct(sk,pk)))+'</span>':'')+'</div></div>'+
+    '<div class="pnl-l" style="text-align:right">'+rl+'<br><b style="font-size:14px" class="'+(h||sd==null?'':pcls(sd))+'">'+(sd==null?'—':h?'••••':chg(sd))+'</b>'+(pk&&dayPct(sk,pk)!=null?'<br><span class="'+(h?'':pcls(sd))+'" style="font-size:12px">'+(h?'••%':pctS(dayPct(sk,pk)))+'</span>':'')+BTX+'</div></div>'+
     (function(){if(!rv||pk==null)return '';var dR=realAt(sk)-realAt(pk);if(!dR)return '';var dU=unAt(sk)-unAt(pk),sl=db.sold.filter(function(x){return x.d>pk&&x.d<=sk;}),dl=(db.divs||[]).filter(function(x){return x.d>pk&&x.d<=sk;});
       var nm=sl.map(function(x){var p=pxOf(x.code);return '賣出 '+esc(x.name||(p&&p.name)||x.code)+' '+lots(x.shares);}).concat(dl.map(function(x){var p=pxOf(x.code);return '股利 '+esc(x.name||(p&&p.name)||x.code);}));
       return '<div class="pnl-brk"><div><span>未實現</span><b class="'+(h?'':pcls(dU))+'">'+(h?'••••':chg(dU))+'</b></div><div><span>已實現</span><b class="'+(h?'':pcls(dR))+'">'+(h?'••••':chg(dR))+'</b><em>'+(nm.length>2?nm.slice(0,2).join('、')+' 等 '+nm.length+' 筆':nm.join('、'))+'</em></div></div>';})()+
     (anySold()?'<div class="tri pnl-tri'+(divAt(sk)?'':' two')+'"><div><span>已實現</span><b class="'+(h?'':pcls(realAt(sk)))+'">'+(h?'••••':sgn(realAt(sk)))+'</b></div>'+(divAt(sk)?'<div><span>其中股利</span><b class="'+(h?'':pcls(divAt(sk)))+'">'+(h?'••••':sgn(divAt(sk)))+'</b></div>':'')+'<div><span>未實現</span><b class="'+(h?'':pcls(unAt(sk)))+'">'+(h?'••••':sgn(unAt(sk)))+'</b></div></div>':'')+
     (K?'<div class="ohlc">'+[['開',K[sel].o],['高',K[sel].h],['低',K[sel].l],['收',K[sel].c]].map(function(q){return '<span><small>'+q[0]+'</small><b class="'+(h?'':pcls(q[1]))+'">'+(h?'••••':sgn(q[1]))+'</b></span>';}).join('')+'</div>':'')+
-    svg+ticks+bsvg+(rv?'<div class="pnl-lg"><span><i class="lg-tot"></i>總損益</span><span><i class="lg-real"></i>已實現</span></div>':'')+
+    svg+bsvg+ticks+(anySold()||bmx>0?'<div class="pnl-lg">'+(anySold()?'<span><i class="lg-tot"></i>總損益</span><button class="lgtog'+(rv?'':' off')+'" data-act="pnlreal" aria-pressed="'+!!rv+'"><i class="lg-real"></i>已實現</button>':'')+
+      (bmx>0?'<span><i class="lg-buy"></i>買進</span>'+(BU.some(function(q){return q[1];})?'<span><i class="lg-sell"></i>賣出</span>':''):'')+'</div>':'')+
     '<p class="small muted">'+(anySold()?'總損益＝已實現（賣出落袋＋股利）＋未實現（還在手上的帳面損益）。':'')+(gr==='d'?(anySold()?'每個點是那天收盤後的總損益':'每個點是你那天記下的未實現損益')+'（不是即時股價），只畫有記錄的日子，點圓點看那一天。':gr==='w'?'每根 K 棒是一週（最近 26 週）：開＝上週最後一筆，收＝這週最後一筆，高低是這週紀錄的最高和最低。點 K 棒看那一週。':'每根 K 棒是一個月（最近 12 個月）：開＝上個月最後一筆，收＝這個月最後一筆，高低是這個月紀錄的最高和最低。點 K 棒看那個月。')+'</p></div>';
   /* the week of the selected point (本週 when it is this week); change is against the last record before that Monday */
   var ws=weekStartKey(sk),we=wkEnd(ws);if(we>t)we=t;var wk=pnlKeys().filter(function(k){return k>=ws&&k<=we;}),wbk=prevPnlKey(ws);
@@ -5156,6 +5157,7 @@ function act(a,b){
       var bsl=(SUBS[bp]||[]).filter(function(x){return bsub[x];}).map(function(x){return x+' '+bsub[x];});
       toast(bp+' · '+br.lab+' 練了 '+bn+' 天'+(bsl.length?'（'+bsl.join('、')+'）':'')+(bl?' · 上次 '+shortMD(bl):' · 還沒練過'),3200);return;
     case 'pnlpt': ui.pnlSel=b.dataset.k;break;
+    case 'pnlreal': db.settings.pnlReal=!db.settings.pnlReal;if(!db.settings.pnlReal)delete db.settings.pnlReal;save();break;
     case 'prng': db.settings.pnlRng=b.dataset.v;ui.pnlSel=null;save();break;
     case 'pgran': db.settings.pnlGran=b.dataset.v==='d'?undefined:b.dataset.v;if(!db.settings.pnlGran)delete db.settings.pnlGran;ui.pnlSel=null;save();break;
     case 'stab': ui.statTab=b.dataset.v;break;
