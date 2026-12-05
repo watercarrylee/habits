@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8QUWmWfW9XGLT7N9MAO42OxYn/W3iuuDrogt3r3wdQk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IpKFZKsnQuftuEtYnNVv2oAEjZ2e3QqZcOqH2uHmF9s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -753,6 +753,7 @@ mark{background:var(--good-soft);color:inherit;font-weight:700;border-radius:3px
 .linkish{border:0;background:none;color:var(--good);font-weight:700;padding:0;min-height:32px;font-size:14px}
 .ready{background:var(--good-soft);border:1.5px solid var(--good-line);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px}
 .gift{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--good)}
+.ready-ed{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ready-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ready-n{font-size:16px;font-weight:700;overflow-wrap:anywhere}
 .ready-s{font-size:12px;color:var(--good);line-height:1.5}
@@ -2168,7 +2169,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.01-4';
+var APP_VER='2026.12.05-1';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -2829,10 +2830,10 @@ function vRewards(){
   }
   if(ready.length){
     s+='<section class="sec"><h2 class="sec-t good-t">可以兌換</h2>'+ready.map(function(x){
-      return '<div class="ready"><span class="gift">'+I.gift+'</span><div class="ready-t"><div class="ready-n">'+esc(x.r.name)+'</div>'+
-        '<div class="ready-s">'+ruleText(x.r,x.h,(x.r.type==='rate'||x.r.type==='limit')&&x.r.earned[redCount(x.r.id)]?(parseKey(x.r.earned[redCount(x.r.id)]).getMonth()+1)+' 月':null)+' · 已達成'+(x.p>1?' · 可兌換 ×'+x.p:'')+'</div></div>'+
+      return '<div class="ready"><button class="ready-ed" data-act="redit" data-id="'+x.r.id+'" aria-label="修改或刪除「'+esc(x.r.name)+'」"><span class="gift">'+I.gift+'</span><div class="ready-t"><div class="ready-n">'+esc(x.r.name)+'</div>'+
+        '<div class="ready-s">'+ruleText(x.r,x.h,(x.r.type==='rate'||x.r.type==='limit')&&x.r.earned[redCount(x.r.id)]?(parseKey(x.r.earned[redCount(x.r.id)]).getMonth()+1)+' 月':null)+' · 已達成'+(x.p>1?' · 可兌換 ×'+x.p:'')+'</div></div></button>'+
         '<span class="rdm-col"><button class="redeem" data-act="redeem" data-id="'+x.r.id+'">兌換</button>'+(x.p>1&&x.r.type!=='saved'?'<button class="linkish rdm-all" data-act="redeemall" data-id="'+x.r.id+'">全部 ×'+x.p+'</button>':'')+'</span></div>';
-    }).join('')+'</section>';
+    }).join('')+(prog.length?'':'<p class="small muted">點獎勵名稱可以修改或刪除。</p>')+'</section>';
   }
   if(prog.length){
     s+='<section class="sec"><h2 class="sec-t">進行中</h2><div class="list">'+prog.map(function(x){
@@ -4450,6 +4451,7 @@ function vFaq(){
 }
 /* ---------- 更新紀錄 (newest first; add one line per release) ---------- */
 var CHANGELOG=[
+ ['2026.12.01-4','12/1',['損益走勢可以選區間：近 30 天、本月、近 90 天，或自訂起訖日','走勢圖下面多了買賣金額，像成交量一樣對齊每一天','已實現虛線預設關閉，點圖例可以打開']],
  ['2026.11.28-1','11/28',['運動「進步」改成以健康為主：本週有氧、肌力訓練天數、主要肌群一眼看完','新增近 8 週持續度，和各部位變強了多少','每個動作的進步、有氧和配速收到最下面，點開才看']],
  ['2026.11.15-3','11/15',['「加到計劃」可以選肌群（例如上胸、中胸）','重訓可以設定「單邊／雙邊」：重量記一邊，訓練量自動 ×2；啞鈴預設單邊','這週訓練的部位圖旁會標 ×N，代表做了幾個動作']],
  ['2026.11.14-3','11/14',['「這週訓練」的部位改成肌肉小圖，建議還沒練的部位用虛線框','伸展排在練過的部位後面，今天那格更乾淨','下方的建議和說明文字放大，比較好讀']],
