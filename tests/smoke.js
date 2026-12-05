@@ -1558,7 +1558,8 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     await p.click('[data-tab=today]'); ok(/心情與備註\s*好/.test(await p.innerText('.tfold')) && !(await p.$('.moods')), 'today blocks: folded block is one line with a summary');
     await p.click('.tfold[data-v=mood]'); ok(!!(await p.$('.moods')), 'today blocks: tap opens it');
     await p.click('[data-act=toggle][data-id=g1]'); await p.evaluate(() => { const k = 'habit-tracker-v1', o = JSON.parse(localStorage.getItem(k)); o.logs[o.rewards[0].created] = { h: { g1: 1 } }; localStorage.setItem(k, JSON.stringify(o)); }); await p.reload();
-    await p.click('[data-tab=rewards]'); const ra = await p.$('[data-act=redeemall]');
+    await p.click('[data-tab=rewards]'); { const ed = await p.$('.ready .ready-ed[data-act=redit]'); ok(!!ed, 'rewards: a ready reward can be opened for edit/delete'); if (ed) { await ed.click(); ok(/編輯獎勵/.test(await p.innerText('#main')) && !!(await p.$('[data-act=rdelete]')), 'rewards: ready reward opens the editor with 刪除'); await p.reload(); await p.click('[data-tab=rewards]'); } }
+    const ra = await p.$('[data-act=redeemall]');
     if (ra) { await ra.click(); d = await db(p); ok(d.redeemed.length >= 2, 'rewards: 全部兌換 redeems every one at once'); } else ok(true, 'rewards: only one ready (skip)');
     await done(p, 'pause rest blocks');
   }
