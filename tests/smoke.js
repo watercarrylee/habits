@@ -1418,13 +1418,16 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
       await done(q, 'week count'); }
     { const ex2 = [{ id: 'r2', name: '滑輪下拉', eq: '滑輪', part: '背', mode: 'wr', unit: 'kg' }];
       const q = await page(b, { 'habit-tracker-v1': { v: 1, settings: { onboarded: true, fit: true }, habits: [], logs: {}, rewards: [], redeemed: [], fit: { ex: ex2, logs: { [daysAgo(7)]: { s: [{ id: 'h2', ex: 'r2', sets: [[30, 10], [30, 10], [30, 10]] }] }, [daysAgo(0)]: { todo: [{ id: 'p2', ex: 'r2' }], pt: 1 } }, ctypes: [] } } });
-      await q.click('#fitTab'); ok(/做完第 1 組/.test(await q.innerText('.tdset')) && /0 \/ 3 組/.test(await q.innerText('.tdprog')), 'set by set: plan card offers 做完第 1 組 with a 0 / 3 target from last time');
-      await q.click('.tdset'); let d2 = await db(q), L = d2.fit.logs[daysAgo(0)];
+      await q.click('#fitTab'); ok(!!(await q.$('.tdrest.idle .rpause')) && /0 \/ 3 組/.test(await q.innerText('.tdprog')), 'set by set: plan card has a ⏸ rest button and a 0 / 3 target from last time');
+      await q.click('.tdrest'); let d2 = await db(q), L = d2.fit.logs[daysAgo(0)];
       ok(L.todo[0].lid && L.s.length === 1 && L.s[0].sets.length === 1 && L.s[0].sets[0][0] === 30 && d2.settings.ftStart > 0 && d2.settings.ftRest > Date.now(), 'set by set: one set saved, workout timer and rest started');
-      ok(!(await q.$('.fcard[data-act=fedit]')) && /1 \/ 3 組/.test(await q.innerText('.tdprog')), 'set by set: in-progress entry stays on the plan card, not in the done list');
+      ok(!(await q.$('.fcard[data-act=fedit]')) && /1 \/ 3 組/.test(await q.innerText('.tdprog')) && !!(await q.$('.tdrest.rest .rring')) && d2.settings.ftRestId === 'p2', 'set by set: in-progress card shows the rest countdown ring, not in the done list');
       await q.click('[data-act=fsetundo]'); d2 = await db(q); L = d2.fit.logs[daysAgo(0)]; ok(!(L.s || []).length && !L.todo[0].lid, 'set by set: 復原 takes the set back');
-      for (let i = 0; i < 3; i++) await q.click('.tdset'); d2 = await db(q); L = d2.fit.logs[daysAgo(0)];
+      for (let i = 0; i < 3; i++) await q.click('.tdrest'); d2 = await db(q); L = d2.fit.logs[daysAgo(0)];
       ok(!L.todo && L.s[0].sets.length === 3 && !!(await q.$('.fcard[data-act=fedit]')), 'set by set: reaching the target finishes the exercise');
+      { await q.evaluate(() => { const k = 'habit-tracker-v1', o = JSON.parse(localStorage.getItem(k)), L = o.fit.logs[Object.keys(o.fit.logs).sort().pop()]; L.todo = [{ id: 'p9', ex: 'r2' }]; L.s = L.s || []; localStorage.setItem(k, JSON.stringify(o)); }); await q.reload(); await q.click('#fitTab');
+        await q.click('.tdrest'); await q.click('.tdck[data-act=fsetend]'); const d3 = await db(q), L3 = d3.fit.logs[daysAgo(0)];
+        ok(!L3.todo && L3.s.some(x => x.sets.length === 1), 'set by set: ✓ during sets ends the exercise early and keeps what was done'); }
       await done(q, 'set by set'); }
     await done(p, 'week table');
   }
