@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-T5dz+J4of73SQaiSm9tkTcjFTurq1ZYU5UOqAASTpDI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-dVTzMD3LFR1F2tlJmucGMB+OeU70hcktz7kJTl/it5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2181,7 +2181,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.05-1';
+var APP_VER='2026.12.12-1';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -4463,6 +4463,7 @@ function vFaq(){
 }
 /* ---------- 更新紀錄 (newest first; add one line per release) ---------- */
 var CHANGELOG=[
+ ['2026.12.05-1','12/5',['「可以兌換」的獎勵點名稱就能修改或刪除']],
  ['2026.12.01-4','12/1',['損益走勢可以選區間：近 30 天、本月、近 90 天，或自訂起訖日','走勢圖下面多了買賣金額，像成交量一樣對齊每一天','已實現虛線預設關閉，點圖例可以打開']],
  ['2026.11.28-1','11/28',['運動「進步」改成以健康為主：本週有氧、肌力訓練天數、主要肌群一眼看完','新增近 8 週持續度，和各部位變強了多少','每個動作的進步、有氧和配速收到最下面，點開才看']],
  ['2026.11.15-3','11/15',['「加到計劃」可以選肌群（例如上胸、中胸）','重訓可以設定「單邊／雙邊」：重量記一邊，訓練量自動 ×2；啞鈴預設單邊','這週訓練的部位圖旁會標 ×N，代表做了幾個動作']],
