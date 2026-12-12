@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xivODOUL5CoJSehdENiiPGf7HDe8M6ZDCaXSGAsiiO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-cBuUN/Jsg46pYzNMF3DJLBwEonxnKSBkb3AEDPaDVZ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -326,7 +326,7 @@ div.row-btn{box-sizing:border-box;cursor:default}
 .ftodo-w:not(.hasck2) .tdrest{right:12px}
 .ftodo-w.hasset .fcard.ftodo{padding-right:118px}.ftodo-w.hasset:not(.hasck2) .fcard.ftodo{padding-right:66px}
 .ftodo-w .tdck{top:calc(50% - 19px)}
-.rpause{width:20px;height:20px;fill:currentColor}
+.tdrest .rw{font-size:18px;font-weight:900;line-height:1}
 .tdrest.rest{border-color:transparent;color:var(--fg)}.rring{position:absolute;inset:-2px;width:44px;height:44px;transform:rotate(-90deg)}.rring circle{fill:none;stroke:var(--line);stroke-width:3}.rring .rr{stroke:var(--good);stroke-dasharray:122.5;stroke-linecap:round}
 .tdrest .rs{position:relative;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .tdrest.go{background:var(--good);color:#fff;animation:rgo 1.2s ease-in-out infinite}.tdrest.go .pi{--s:28px}.tdrest.go .pi::before{opacity:1;background:#fff}.tdrest.go .pi::after{background:#fff}
@@ -1828,11 +1828,11 @@ function ftodoCard(x,k,no,ord){ord=!!ord;var nb='<span class="tdno">'+no+'</span
     var sw=x.sw&&exById(x.sw);
     var lv=ftEntryOf(x,k),dn=lv?lv.sets.length:0;if(lv)lb=lastBefore(e.id,k);var tg=ftTarget(x,e,k),qk=!ord&&lb&&!dn;
     var dots='<span class="tdprog" aria-label="'+dn+' / '+tg+' 組">'+Array.apply(null,{length:Math.min(tg,10)}).map(function(_,i){return '<i class="'+(i<dn?'on':'')+'"></i>';}).join('')+'<em>'+dn+' / '+tg+' 組</em></span>';
-    /* 休 button: ⏸ ready · ring countdown while resting (this card's rest) · 💪 go when the rest is over */
+    /* 休 button: 休 = tap after a set · ring countdown while resting (this card's rest) · 動 = rest is over, next set */
     var R0=db.settings,mine=R0.ftRestId===x.id&&R0.ftRest>0,rl=mine?R0.ftRest-Date.now():0,rs=mine&&rl>0?'rest':mine&&dn?'go':'idle';
     var setBtn=ord?'':'<button class="tdrest '+rs+'" data-act="fset" data-id="'+x.id+'" data-rid="'+x.id+'" aria-label="做完第 '+(dn+1)+' 組，開始休息">'+
       (rs==='rest'?'<svg class="rring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19.5"/><circle class="rr" cx="22" cy="22" r="19.5" style="stroke-dashoffset:'+(122.5*(1-Math.min(1,rl/Math.max(1000,R0.ftRestLen||rl)))).toFixed(1)+'"/></svg><b class="rs">'+Math.ceil(rl/1000)+'</b>':
-       rs==='go'?'<span class="pi" style="--i:3" aria-hidden="true"></span>':'<svg class="rpause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>')+'</button>';
+       '<b class="rw" aria-hidden="true">'+(rs==='go'?'動':'休')+'</b>')+'</button>';
     return '<div class="ftodo-w'+(ord?'':' swp hasset')+(dn||qk?' hasck2':'')+(dn?' live':'')+'" data-id="'+x.id+'"><button class="fcard ftodo'+(qk?' hasck':'')+(dn?' live':'')+'" data-act="ftodo" data-id="'+x.id+'"'+(ord?' disabled':'')+'>'+nb+'<span class="fbody"><span class="fhead"><b>'+esc(e.name)+'</b><span class="tdkind">'+(exIso(e)?'孤立':'多關節')+'</span></span>'+
       '<span class="fsets">'+(dn?'今天 '+esc(setsCompact(e,lv.sets)):lb?'上次 '+esc(setsCompact(e,lb.sets)):'還沒做過，第一次試試')+'</span>'+(ord?'':dots)+'<span class="small muted">'+(sw?'換自'+esc(sw.name)+' · ':'')+(dn?'點卡片改重量或次數':qk?'✓ 照上次完成 · 左滑移除':'點一下開始 · 左滑移除')+'</span></span></button>'+
       (ord?mv:'<span class="tdbg" aria-hidden="true">移除</span>'+(dn?'<button class="tdck" data-act="fsetend" data-id="'+x.id+'" aria-label="結束'+esc(e.name)+'（保留做完的 '+dn+' 組）"><span aria-hidden="true">✓</span></button>':qk?'<button class="tdck" data-act="ftquick" data-id="'+x.id+'" aria-label="照上次完成'+esc(e.name)+'"><span aria-hidden="true">✓</span></button>':'')+setBtn)+'</div>';}
@@ -2191,7 +2191,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.12-2';
+var APP_VER='2026.12.12-3';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
