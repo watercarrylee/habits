@@ -1418,7 +1418,7 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
       await done(q, 'week count'); }
     { const ex2 = [{ id: 'r2', name: '滑輪下拉', eq: '滑輪', part: '背', mode: 'wr', unit: 'kg' }];
       const q = await page(b, { 'habit-tracker-v1': { v: 1, settings: { onboarded: true, fit: true }, habits: [], logs: {}, rewards: [], redeemed: [], fit: { ex: ex2, logs: { [daysAgo(7)]: { s: [{ id: 'h2', ex: 'r2', sets: [[30, 10], [30, 10], [30, 10]] }] }, [daysAgo(0)]: { todo: [{ id: 'p2', ex: 'r2' }], pt: 1 } }, ctypes: [] } } });
-      await q.click('#fitTab'); ok(!!(await q.$('.tdrest.idle .rpause')) && /0 \/ 3 組/.test(await q.innerText('.tdprog')), 'set by set: plan card has a ⏸ rest button and a 0 / 3 target from last time');
+      await q.click('#fitTab'); ok((await q.$eval('.tdrest.idle', e => e.innerText.trim())) === '休' && /0 \/ 3 組/.test(await q.innerText('.tdprog')), 'set by set: plan card has a 休 button and a 0 / 3 target from last time');
       await q.click('.tdrest'); let d2 = await db(q), L = d2.fit.logs[daysAgo(0)];
       ok(L.todo[0].lid && L.s.length === 1 && L.s[0].sets.length === 1 && L.s[0].sets[0][0] === 30 && d2.settings.ftStart > 0 && d2.settings.ftRest > Date.now(), 'set by set: one set saved, workout timer and rest started');
       ok(!(await q.$('.fcard[data-act=fedit]')) && /1 \/ 3 組/.test(await q.innerText('.tdprog')) && !!(await q.$('.tdrest.rest .rring')) && d2.settings.ftRestId === 'p2', 'set by set: in-progress card shows the rest countdown ring, not in the done list');
