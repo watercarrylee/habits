@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-cBuUN/Jsg46pYzNMF3DJLBwEonxnKSBkb3AEDPaDVZ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aAqenCRj7p5sOkvqDQ2u7LiWwZZGw4VAW+i9SubmMDw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2191,7 +2191,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.12-3';
+var APP_VER='2026.12.18-1';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -3656,7 +3656,8 @@ function pnlStats(y,m){
     '<div class="tile"><div class="tile-l">'+wl+'最高</div><div class="tile-v sm">'+(h?'••••':csgn(Math.max.apply(null,wv)))+'</div></div>'+
     '<div class="tile"><div class="tile-l">'+wl+'最低</div><div class="tile-v sm">'+(h?'••••':csgn(Math.min.apply(null,wv)))+'</div></div></div>';
   if(mc)s+='<div class="tiles">'+
-    '<div class="tile"><div class="tile-l">'+RL+'變動</div><div class="tile-v sm '+(h||!mc.show?'':pcls(mc.change))+'">'+(!mc.show?'—':h?'••••':cchg(mc.change))+'</div></div>'+
+    (function(){var mx=Math.max.apply(null,mc.keys.map(pnlAt)),off=pnlAt(mc.keys[mc.keys.length-1])-mx;/* how far the latest point in the range is below the range's high */
+      return '<div class="tile"><div class="tile-l">'+RL+'離高點</div><div class="tile-v sm '+(h||!off?'':pcls(off))+'">'+(h?'••••':off?csgn(off):'在高點')+'</div></div>';})()+
     '<div class="tile"><div class="tile-l">'+RL+'最高</div><div class="tile-v sm">'+(h?'••••':csgn(Math.max.apply(null,mc.keys.map(pnlAt))))+'</div></div>'+
     '<div class="tile"><div class="tile-l">'+RL+'最低</div><div class="tile-v sm">'+(h?'••••':csgn(Math.min.apply(null,mc.keys.map(pnlAt))))+'</div></div></div>';
   return s;
@@ -4473,6 +4474,7 @@ function vFaq(){
 }
 /* ---------- 更新紀錄 (newest first; add one line per release) ---------- */
 var CHANGELOG=[
+ ['2026.12.12-3','12/12',['計劃卡可以一組一組記：做完一組按「休」開始倒數，倒數完變「動」提醒你下一組','✓ 可以提早結束這個動作，已做的組數會保留']],
  ['2026.12.05-1','12/5',['「可以兌換」的獎勵點名稱就能修改或刪除']],
  ['2026.12.01-4','12/1',['損益走勢可以選區間：近 30 天、本月、近 90 天，或自訂起訖日','走勢圖下面多了買賣金額，像成交量一樣對齊每一天','已實現虛線預設關閉，點圖例可以打開']],
  ['2026.11.28-1','11/28',['運動「進步」改成以健康為主：本週有氧、肌力訓練天數、主要肌群一眼看完','新增近 8 週持續度，和各部位變強了多少','每個動作的進步、有氧和配速收到最下面，點開才看']],
