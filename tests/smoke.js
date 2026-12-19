@@ -1430,6 +1430,15 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
       { await q.evaluate(() => { const k = 'habit-tracker-v1', o = JSON.parse(localStorage.getItem(k)), L = o.fit.logs[Object.keys(o.fit.logs).sort().pop()]; L.todo = [{ id: 'p9', ex: 'r2' }]; L.s = L.s || []; localStorage.setItem(k, JSON.stringify(o)); }); await q.reload(); await q.click('#fitTab');
         await q.click('.tdrest'); await q.click('.tdck[data-act=fsetend]'); const d3 = await db(q), L3 = d3.fit.logs[daysAgo(0)];
         ok(!L3.todo && L3.s.some(x => x.sets.length === 1), 'set by set: ✓ during sets ends the exercise early and keeps what was done'); }
+      { await q.evaluate(() => { const k = 'habit-tracker-v1', o = JSON.parse(localStorage.getItem(k)), L = o.fit.logs[Object.keys(o.fit.logs).sort().pop()]; L.todo = [{ id: 'p8', ex: 'r2' }]; localStorage.setItem(k, JSON.stringify(o)); }); await q.reload(); await q.click('#fitTab');
+        await q.click('.ftodo[data-id=p8]'); ok(!!(await q.$('[data-act=flplan]')) && (await q.innerText('[data-act=flsave]')) === '完成', 'plan edit: 待做 sheet offers 只改計劃');
+        await q.click('[data-act=flcnt][data-d="1"]'); await q.click('[data-act=flw][data-d="1"]'); const w1 = +(await q.$eval('#fwall', e => e.value));
+        const n0 = (await db(q)).fit.logs[daysAgo(0)].s.length; await q.click('[data-act=flplan]'); let d4 = await db(q), L4 = d4.fit.logs[daysAgo(0)], p8 = (L4.todo || []).find(x => x.id === 'p8');
+        ok(p8 && p8.ps && p8.ps.length === 4 && p8.ps[0][0] === w1 && L4.s.length === n0, 'plan edit: saves weight/sets to the plan without logging (' + JSON.stringify(p8 && p8.ps) + ')');
+        await q.reload(); await q.click('#fitTab'); const cd = await q.innerText('.ftodo-w[data-id=p8]');
+        ok(/計劃/.test(cd) && /0 \/ 4 組/.test(cd), 'plan edit: card shows the plan and its target after reload (' + cd.replace(/\n/g, ' ') + ')');
+        await q.click('.ftodo-w[data-id=p8] .tdrest'); d4 = await db(q); L4 = d4.fit.logs[daysAgo(0)];
+        ok(L4.s.some(x => x.ex === 'r2' && x.sets.length === 1 && x.sets[0][0] === w1), 'plan edit: 休 logs the first set at the planned weight'); }
       await done(q, 'set by set'); }
     await done(p, 'week table');
   }

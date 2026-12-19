@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-o/Xw7hQMx6Uv/86pMPhOnkNadlBwH3UJjjzP39G1tfg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zxkO/BtiJ43+xGW8yeWKDnPXzERRYZEBmM9bLufilUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -381,6 +381,7 @@ div.row-btn{box-sizing:border-box;cursor:default}
 .nstep.big .fnum.r{width:44px}
 .fcnt{min-width:40px;text-align:right;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .addset{height:48px;border-radius:16px;border:1.5px dashed var(--faint);background:none;color:var(--fg);font-size:15px;font-weight:700}
+.planbtn{height:50px;border-radius:16px;border:0;background:var(--chip);color:var(--fg);font-size:16px;font-weight:700;margin-top:4px}
 .fsum{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .fsum.pr{background:var(--good-soft);border-color:var(--good-line)}
 .fsum-l{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--muted);min-height:28px}
@@ -1822,11 +1823,11 @@ function fSwapList(x,part){var t=todayKey(),e=exById(x.ex),u=fUse(),busy=fTodayE
   return {done:done,never:never,u:u,bySub:!other&&!!(e.sub&&list.some(function(f){return f.sub===e.sub;})),part:pt,other:other};}
 /* 一組一組記: a plan item can be filled set by set ("做完一組・休息"); its entry lives in l.s with id x.lid until the target is reached */
 function ftEntryOf(x,k){var l=fLog(k);return x&&x.lid&&l&&(l.s||[]).filter(function(en){return en.id===x.lid;})[0]||null;}
-function ftTarget(x,e,k){var b=lastBefore(e.id,k);return x.n||(b?b.sets.length:3);}
+function ftTarget(x,e,k){var b=lastBefore(e.id,k);return x.n||(x.ps?x.ps.length:b?b.sets.length:3);}
 function ftodoCard(x,k,no,ord){ord=!!ord;var nb='<span class="tdno">'+no+'</span>',mv='<span class="tdmv"><button data-act="fmv" data-id="'+x.id+'" data-n="-1" aria-label="往上">↑</button><button data-act="fmv" data-id="'+x.id+'" data-n="1" aria-label="往下">↓</button></span>';
   if(x.ex){var e=exById(x.ex);if(!e)return '';var lb=lastBefore(e.id,addDays(k,1));
     var sw=x.sw&&exById(x.sw);
-    var lv=ftEntryOf(x,k),dn=lv?lv.sets.length:0;if(lv)lb=lastBefore(e.id,k);var tg=ftTarget(x,e,k),qk=!ord&&lb&&!dn;
+    var lv=ftEntryOf(x,k),dn=lv?lv.sets.length:0;if(lv)lb=lastBefore(e.id,k);var tg=ftTarget(x,e,k),ps=x.ps,qk=!ord&&(lb||ps)&&!dn;
     var dots='<span class="tdprog" aria-label="'+dn+' / '+tg+' 組">'+Array.apply(null,{length:Math.min(tg,10)}).map(function(_,i){return '<i class="'+(i<dn?'on':'')+'"></i>';}).join('')+'<em>'+dn+' / '+tg+' 組</em></span>';
     /* 休 button: 休 = tap after a set · ring countdown while resting (this card's rest) · 動 = rest is over, next set */
     var R0=db.settings,mine=R0.ftRestId===x.id&&R0.ftRest>0,rl=mine?R0.ftRest-Date.now():0,rs=mine&&rl>0?'rest':mine&&dn?'go':'idle';
@@ -1834,8 +1835,8 @@ function ftodoCard(x,k,no,ord){ord=!!ord;var nb='<span class="tdno">'+no+'</span
       (rs==='rest'?'<svg class="rring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19.5"/><circle class="rr" cx="22" cy="22" r="19.5" style="stroke-dashoffset:'+(122.5*(1-Math.min(1,rl/Math.max(1000,R0.ftRestLen||rl)))).toFixed(1)+'"/></svg><b class="rs">'+Math.ceil(rl/1000)+'</b>':
        '<b class="rw" aria-hidden="true">'+(rs==='go'?'動':'休')+'</b>')+'</button>';
     return '<div class="ftodo-w'+(ord?'':' swp hasset')+(dn||qk?' hasck2':'')+(dn?' live':'')+'" data-id="'+x.id+'"><button class="fcard ftodo'+(qk?' hasck':'')+(dn?' live':'')+'" data-act="ftodo" data-id="'+x.id+'"'+(ord?' disabled':'')+'>'+nb+'<span class="fbody"><span class="fhead"><b>'+esc(e.name)+'</b><span class="tdkind">'+(exIso(e)?'孤立':'多關節')+'</span></span>'+
-      '<span class="fsets">'+(dn?'今天 '+esc(setsCompact(e,lv.sets)):lb?'上次 '+esc(setsCompact(e,lb.sets)):'還沒做過，第一次試試')+'</span>'+(ord?'':dots)+'<span class="small muted">'+(sw?'換自'+esc(sw.name)+' · ':'')+(dn?'點卡片改重量或次數':qk?'✓ 照上次完成 · 左滑移除':'點一下開始 · 左滑移除')+'</span></span></button>'+
-      (ord?mv:'<span class="tdbg" aria-hidden="true">移除</span>'+(dn?'<button class="tdck" data-act="fsetend" data-id="'+x.id+'" aria-label="結束'+esc(e.name)+'（保留做完的 '+dn+' 組）"><span aria-hidden="true">✓</span></button>':qk?'<button class="tdck" data-act="ftquick" data-id="'+x.id+'" aria-label="照上次完成'+esc(e.name)+'"><span aria-hidden="true">✓</span></button>':'')+setBtn)+'</div>';}
+      '<span class="fsets">'+(dn?'今天 '+esc(setsCompact(e,lv.sets)):ps?'計劃 '+esc(setsCompact(e,ps)):lb?'上次 '+esc(setsCompact(e,lb.sets)):'還沒做過，第一次試試')+'</span>'+(ord?'':dots)+'<span class="small muted">'+(sw?'換自'+esc(sw.name)+' · ':'')+(dn?'點卡片改重量或次數':qk?'✓ 照'+(ps?'計劃':'上次')+'完成 · 左滑移除':'點一下開始 · 左滑移除')+'</span></span></button>'+
+      (ord?mv:'<span class="tdbg" aria-hidden="true">移除</span>'+(dn?'<button class="tdck" data-act="fsetend" data-id="'+x.id+'" aria-label="結束'+esc(e.name)+'（保留做完的 '+dn+' 組）"><span aria-hidden="true">✓</span></button>':qk?'<button class="tdck" data-act="ftquick" data-id="'+x.id+'" aria-label="照'+(ps?'計劃':'上次')+'完成'+esc(e.name)+'"><span aria-hidden="true">✓</span></button>':'')+setBtn)+'</div>';}
   var kd=cKind(x.ct);return '<div class="ftodo-w"><button class="fcard center ftodo" data-act="ftodoc" data-id="'+x.id+'"'+(ord?' disabled':'')+'>'+nb+'<span class="fbody"><b style="font-size:16px">'+esc(x.ct)+'<span class="tdkind">有氧</span></b><span class="small muted">上次 '+durTxt(cSecs(x))+(x.dist>0?' · '+distTxt(x.dist,kd):'')+'</span></span>'+(ord?'':'<span class="todopill">待做</span>')+'</button>'+(ord?mv:'')+'</div>';}
 function newEntry(exId,k){
   var e=exById(exId),lb=lastBefore(exId,k),d0=[isBW(e)?0:(exU(e)==='lbs'?45:20),fMode(e)==='s'?30:8],sets=lb?lb.sets.map(function(x){return x.slice();}):[d0,d0.slice(),d0.slice()];
@@ -1867,6 +1868,7 @@ function vFLog(){
     });
     s+='<button class="addset" data-act="fladd">＋ 加一組（帶入上一組）</button><button class="linkbtn" style="margin-top:0" data-act="flsame" data-v="1">改回每組一樣</button>';
   }
+  if(!f.id&&f.todo)s+='<button class="planbtn" data-act="flplan">只改計劃，先不記錄</button>';
   s+='<p class="small muted" style="text-align:center">'+(sec?'每次 ＋／− 是 5 秒，點數字也可以直接輸入':bw?'只記次數，趨勢看單組最多次數':'點數字可以直接輸入 · 超過 12 下的組不算進 1RM')+'</p></div>'+
     '<div id="flsum">'+flSumHTML()+'</div>';
   if(f.todo)s+='<div class="danger-zone"><button class="row-btn" data-act="ftododel">今天不做這項（從待做移除）</button></div>';
@@ -1984,7 +1986,7 @@ function normalize(d){
     var mn=Math.floor(+l.min);if(isFinite(mn)&&mn>0)o.min=Math.min(mn,1440);
     var sm=Math.floor(+l.st);if(isFinite(sm)&&sm>0)o.st=Math.min(sm,1440);
     if(Array.isArray(l.todo)){o.todo=l.todo.filter(function(x){return x&&cid(x.id)&&((x.ex&&seen[cid(x.ex)])||(typeof x.ct==='string'&&x.ct.trim()));}).slice(0,50).map(function(x){
-      if(x.ex){var r0=x.sw&&seen[cid(x.sw)]&&cid(x.sw)!==cid(x.ex)?{id:cid(x.id),ex:cid(x.ex),sw:cid(x.sw)}:{id:cid(x.id),ex:cid(x.ex)};if(x.lid&&cid(x.lid))r0.lid=cid(x.lid);var tn=Math.floor(+x.n);if(tn>=1&&tn<=20)r0.n=tn;return r0;}var m=Math.floor(+x.min),r={id:cid(x.id),ct:x.ct.trim().slice(0,12),min:isFinite(m)?Math.min(Math.max(m,0),1440):30},sc=Math.floor(+x.sec),di=+x.dist;if(isFinite(sc)&&sc>0)r.sec=Math.min(sc,59);if(isFinite(di)&&di>0)r.dist=Math.round(Math.min(di,1000)*1000)/1000;return r;});
+      if(x.ex){var r0=x.sw&&seen[cid(x.sw)]&&cid(x.sw)!==cid(x.ex)?{id:cid(x.id),ex:cid(x.ex),sw:cid(x.sw)}:{id:cid(x.id),ex:cid(x.ex)};if(x.lid&&cid(x.lid))r0.lid=cid(x.lid);var tn=Math.floor(+x.n);if(tn>=1&&tn<=20)r0.n=tn;if(Array.isArray(x.ps)){var pq=x.ps.filter(function(q){return Array.isArray(q)&&isFinite(+q[0])&&+q[0]>=0&&isFinite(+q[1])&&+q[1]>=1;}).slice(0,20).map(function(q){return [Math.min(+q[0],2000),Math.min(Math.floor(+q[1]),3600)];});if(pq.length)r0.ps=pq;}return r0;}var m=Math.floor(+x.min),r={id:cid(x.id),ct:x.ct.trim().slice(0,12),min:isFinite(m)?Math.min(Math.max(m,0),1440):30},sc=Math.floor(+x.sec),di=+x.dist;if(isFinite(sc)&&sc>0)r.sec=Math.min(sc,59);if(isFinite(di)&&di>0)r.dist=Math.round(Math.min(di,1000)*1000)/1000;return r;});
       if(!o.todo.length)delete o.todo;else{var pt=Math.floor(+l.pt);o.pt=isFinite(pt)&&pt>=o.todo.length?Math.min(pt,100):o.todo.length;}}
     if(Object.keys(o).length)flogs[k]=o;});
   var cdist=(Array.isArray(fd.cdist)?fd.cdist:[]).filter(function(x){return typeof x==='string';}).map(function(x){return x.trim().slice(0,12);}).slice(0,30);
@@ -2191,7 +2193,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.18-1';
+var APP_VER='2026.12.19-1';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -4474,6 +4476,7 @@ function vFaq(){
 }
 /* ---------- 更新紀錄 (newest first; add one line per release) ---------- */
 var CHANGELOG=[
+ ['2026.12.18-1','12/18',['損益走勢的區間那排，「變動」改成「離高點」：現在離這段時間最高還差多少']],
  ['2026.12.12-3','12/12',['計劃卡可以一組一組記：做完一組按「休」開始倒數，倒數完變「動」提醒你下一組','✓ 可以提早結束這個動作，已做的組數會保留']],
  ['2026.12.05-1','12/5',['「可以兌換」的獎勵點名稱就能修改或刪除']],
  ['2026.12.01-4','12/1',['損益走勢可以選區間：近 30 天、本月、近 90 天，或自訂起訖日','走勢圖下面多了買賣金額，像成交量一樣對齊每一天','已實現虛線預設關閉，點圖例可以打開']],
@@ -4952,20 +4955,20 @@ function act(a,b){
     case 'fcopyday': var fk=b.dataset.k;if(!isKey(fk))return;ui.sheet={type:'fcopy',k:fk,off:{},to:fk<t&&ui.date===fk?t:ui.date};break;
     case 'fcopytog': if(ui.sheet&&ui.sheet.off){var fv=b.dataset.v;if(ui.sheet.off[fv])delete ui.sheet.off[fv];else ui.sheet.off[fv]=1;}break;
     case 'fcopygo': if(!ui.sheet||!ui.sheet.k)return;var fto=ui.sheet.to||ui.date,fn=fcopyGo(ui.sheet.k,fto,ui.sheet.off||{});ui.sheet=null;if(fn){ui.date=fto;go('fit');ui.fitTab='log';toast('已加入 '+fn+' 項待做');}break;
-    case 'ftodo': l=fLog(ui.date);n=l&&(l.todo||[]).filter(function(x){return x.id===id;})[0];if(!n||!exById(n.ex))return;if(ftEntryOf(n,ui.date))return act('fedit',{dataset:{id:n.lid}});ui.fl=newEntry(n.ex,ui.date);ui.fl.todo=n.id;ui.flHelp=false;ui.confirmDel=false;go('flog');break;
+    case 'ftodo': l=fLog(ui.date);n=l&&(l.todo||[]).filter(function(x){return x.id===id;})[0];if(!n||!exById(n.ex))return;if(ftEntryOf(n,ui.date))return act('fedit',{dataset:{id:n.lid}});ui.fl=newEntry(n.ex,ui.date);if(n.ps){ui.fl.sets=n.ps.map(function(x){return x.slice();});ui.fl.same=allSame(ui.fl.sets);}ui.fl.todo=n.id;ui.flHelp=false;ui.confirmDel=false;go('flog');break;
     case 'ftodoc': l=fLog(ui.date);n=l&&(l.todo||[]).filter(function(x){return x.id===id;})[0];if(!n||n.ex)return;ui.fc={id:null,type:n.ct,min:n.min||30,sec:n.sec||0,dist:n.dist||0,k:ui.date,adding:false,todo:n.id};ui.confirmDel=false;go('fcardio');break;
     case 'ftododel': k=ui.fl?ui.fl.k:ui.fc?ui.fc.k:null;n=ui.fl?ui.fl.todo:ui.fc?ui.fc.todo:null;if(!k||!n)return;ftodoDone(k,n);var lt=fLog(k);if(lt&&lt.pt)lt.pt=Math.max(lt.todo?lt.todo.length:0,lt.pt-1);fTidy(k);save();ui.fl=null;ui.fc=null;go('fit');toast('已從待做移除');break;
     case 'fpick': ui.sheet=null;ui.fl=null;ui.fpEdit=false;ui.fq='';go('fpick');break;
     case 'fpickp': if(PARTS.indexOf(b.dataset.v)>=0&&ui.fpart!==b.dataset.v){ui.fpart=b.dataset.v;delete db.settings.fpSub;save();}ui.fl=null;ui.fpEdit=false;ui.fq='';go('fpick');break;
     case 'cyhelp': ui.sheet={type:'cyhelp'};break;
-    case 'ftquick': {var qk2=ui.date,ql=fLog(qk2),qt=ql&&(ql.todo||[]).filter(function(x){return x.id===id;})[0],qe=qt&&exById(qt.ex),qb=qe&&lastBefore(qe.id,addDays(qk2,1));if(!qb)return;
+    case 'ftquick': {var qk2=ui.date,ql=fLog(qk2),qt=ql&&(ql.todo||[]).filter(function(x){return x.id===id;})[0],qe=qt&&exById(qt.ex),qb=qe&&(qt.ps?{sets:qt.ps}:lastBefore(qe.id,addDays(qk2,1)));if(!qb)return;
       var qsnap={todo:ql.todo.slice(),pt:ql.pt},qid=uid();ql.s=ql.s||[];ql.s.push({id:qid,ex:qe.id,sets:qb.sets.map(function(x){return x.slice();})});ftodoDone(qk2,qt.id);
       if(ftOn()&&db.settings.ftDay===qk2)db.settings.ftLast=Date.now();fTidy(qk2);fitSync(qk2);save();ui.lastQuick={k:qk2,id:qid,snap:qsnap};render();
-      toast('已完成 '+qe.name+'（照上次 '+setsCompact(qe,qb.sets)+'）',5000,'<button class="toast-act" data-act="ftquickundo">復原</button>');return;}
+      toast('已完成 '+qe.name+'（照'+(qt.ps?'計劃':'上次')+' '+setsCompact(qe,qb.sets)+'）',5000,'<button class="toast-act" data-act="ftquickundo">復原</button>');return;}
     case 'fset': {var sk=ui.date,sl=fLogMk(sk),st=(sl.todo||[]).filter(function(x){return x.id===id;})[0],se=st&&exById(st.ex);if(!se)return;
       var snap={todo:JSON.parse(JSON.stringify(sl.todo)),pt:sl.pt},sb=lastBefore(se.id,sk),en=ftEntryOf(st,sk),fresh=!en;
       if(!en){en={id:uid(),ex:se.id,sets:[]};sl.s=sl.s||[];sl.s.push(en);st.lid=en.id;}
-      var nx=en.sets.length?en.sets[en.sets.length-1].slice():sb&&sb.sets[0]?sb.sets[0].slice():[0,10];en.sets.push(nx);
+      var pi=st.ps&&st.ps[en.sets.length],nx=pi?pi.slice():en.sets.length?en.sets[en.sets.length-1].slice():sb&&sb.sets[0]?sb.sets[0].slice():[0,10];en.sets.push(nx);
       var tg=ftTarget(st,se,sk),fin=en.sets.length>=tg;if(fin){delete st.lid;ftodoDone(sk,st.id);}
       if(sk===t){if(!ftOn()){var fs2=db.settings,n2=Date.now();ftClear();fs2.ftStart=n2;fs2.ftDay=t;fs2.ftSegAt=n2;fs2.ftSeg='w';fs2.ftC0=Math.round(cMinTot(t));}
         if(!ftPaused()){try{var C1=window.AudioContext||window.webkitAudioContext;if(C1&&!restCtx)restCtx=new C1();if(restCtx&&restCtx.resume)restCtx.resume();}catch(e1){}db.settings.ftRest=Date.now()+restSec()*1000;db.settings.ftRestLen=restSec()*1000;db.settings.ftRestId=st.id;db.settings.ftLast=Date.now();}}
@@ -5021,6 +5024,10 @@ function act(a,b){
     case 'flsame': if(b.dataset.v==='1'){if(!allSame(ui.fl.sets)){var f0=ui.fl.sets[0];ui.fl.sets=ui.fl.sets.map(function(){return f0.slice();});toast('每組都改成第一組的數字',2400);}ui.fl.same=true;}else ui.fl.same=false;break;
     case 'fladd': n=ui.fl.sets[ui.fl.sets.length-1];ui.fl.sets.push(n?n.slice():[0,8]);break;
     case 'fldelset': if(ui.fl.sets.length>1)ui.fl.sets.splice(+b.dataset.i,1);break;
+    case 'flplan': {var pf=ui.fl;if(!pf||pf.id||!pf.todo)return;var pe=exById(pf.ex),pl=fLog(pf.k),pt=pl&&(pl.todo||[]).filter(function(x){return x.id===pf.todo;})[0];if(!pe||!pt)return;
+      var pss=pf.sets.map(function(x){return [isBW(pe)?0:Math.min(Math.max(+x[0]||0,0),2000),Math.min(Math.max(Math.floor(+x[1]||0),0),fMode(pe)==='s'?3600:999)];}).filter(function(x){return x[1]>=1;}).slice(0,20);
+      if(!pss.length){toast('至少要有一組，次數要大於 0');return;}
+      if(pt.ex!==pe.id){pt.sw=pt.sw||pt.ex;pt.ex=pe.id;}pt.ps=pss;delete pt.n;fTidy(pf.k);save();ui.fl=null;ui.date=pf.k;go('fit');ui.fitTab='log';render();toast('計劃改好了：'+setsCompact(pe,pss));break;}
     case 'flsave':
       h=exById(ui.fl.ex);var sets=ui.fl.sets.map(function(x){return [isBW(h)?0:Math.min(Math.max(+x[0]||0,0),2000),Math.min(Math.max(Math.floor(+x[1]||0),0),fMode(h)==='s'?3600:999)];}).filter(function(x){return x[1]>=1;});
       if(!sets.length){toast('至少要有一組，次數要大於 0');return;}
