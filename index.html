@@ -2,7 +2,7 @@
 <html lang="zh-Hant" class="own-host">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-BZgMuLVej/DxQKOETda0zbwOmxYCDN69GiCYSTsZrUk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-fQq0X3FEKpJQ6o6wPKjQdP7uh6Gy1bOhRE3TWmewQ1Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -632,7 +632,10 @@ div.row-btn{box-sizing:border-box;cursor:default}
 .fhg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.fhgi{display:flex;flex-direction:column;align-items:center;gap:2px}.fhgi small{font-size:11.5px;color:var(--muted);font-weight:700}
 .fhic{padding:0!important;background:none!important;width:auto!important;flex:none}.fhic .pi{--s:40px}.fhgi.off .pi{opacity:.28;filter:grayscale(1)}.fhgi.off small{opacity:.6}
 .fhmiss{font-size:14px;margin:10px 0 0;color:var(--fg)}.fhmiss b{color:var(--good)}.fhsrc{font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
-.fhwk{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.fhw{display:flex;flex-direction:column;align-items:center;gap:4px}.fhw i{width:100%;aspect-ratio:1;border-radius:7px;background:var(--chip)}.fhw small{font-size:10.5px;color:var(--muted)}.fhw.cur small{color:var(--fg);font-weight:800}.fhw.cur i{outline:1.5px dashed var(--good);outline-offset:2px}
+.fhwk{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.mcal .fh-h{align-items:center}.mnav{display:flex;align-items:center;gap:2px}.mnav em{font-style:normal;font-size:14px;font-weight:700;color:var(--fg);min-width:86px;text-align:center}.mnav .iconbtn{width:32px;height:32px}.mwk,.mgr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mwk{margin:6px 0 4px}.mwk span{text-align:center;font-size:11px;color:var(--muted);font-weight:700}
+.mcd{min-height:58px;border-radius:10px;padding:3px 2px;display:flex;flex-direction:column;border:0;background:none;color:var(--fg);box-sizing:border-box;font:inherit}.mcd.on{background:color-mix(in srgb,var(--good) 10%,var(--surface))}.mcd.today{box-shadow:inset 0 0 0 1.6px var(--good)}.mcd.fut .mdn{opacity:.35}.mdn{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:4px;line-height:1.2;text-align:left}.mcd.on .mdn{color:var(--fg)}.mic{margin:auto 0 2px;display:flex;justify-content:center}.mic .cyp.ico{padding:0;width:auto}.mic .pi{--s:32px}.mic .cyp:not(.ico){font-size:11px}
+.msum{display:flex;flex-wrap:wrap;gap:4px 10px;margin:10px 2px 0;font-size:12.5px;color:var(--muted)}.msum b{color:var(--fg)}
+.fhw{display:flex;flex-direction:column;align-items:center;gap:4px}.fhw i{width:100%;aspect-ratio:1;border-radius:7px;background:var(--chip)}.fhw small{font-size:10.5px;color:var(--muted)}.fhw.cur small{color:var(--fg);font-weight:800}.fhw.cur i{outline:1.5px dashed var(--good);outline-offset:2px}
 .fhw.m1 i,.fhleg .m1{background:color-mix(in srgb,var(--good) 28%,var(--surface))}.fhw.m2 i,.fhleg .m2{background:color-mix(in srgb,var(--good) 60%,var(--surface))}.fhw.m3 i,.fhleg .m3{background:var(--good)}
 .fhleg{display:flex;gap:10px;justify-content:flex-end;font-size:11px;color:var(--muted);margin-top:8px}.fhleg span{display:flex;align-items:center;gap:3px}.fhleg i{width:10px;height:10px;border-radius:3px;background:var(--chip)}
 .fhst{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px}.fhs{display:flex;align-items:center;gap:7px;padding:4px 0;min-width:0}.fhs .pi{--s:34px}.fhs b{font-size:15px;flex:1;display:flex;flex-direction:column;line-height:1.2}.fhs b small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}.fhs em{font-style:normal;font-weight:800;font-size:15px;color:var(--muted);white-space:nowrap}.fhs.up em{color:var(--good)}.fhs.down em{color:var(--bad)}
@@ -1543,6 +1546,7 @@ function fitHealthHTML(W){var t=todayKey(),ws=weekStartKey(t),w=fhWeek(ws),miss=
   s+='<div class="panel fh"><div class="fh-h"><b>持續度</b><span>近 8 週</span></div><div class="fhwk">'+wk.map(function(x,i){var cur=i===wk.length-1;return '<span class="fhw m'+x.w.met+(cur?' cur':'')+'"><i></i><small>'+(cur?'本週':shortMD(x.k))+'</small></span>';}).join('')+'</div>'+
     '<div class="fhleg"><span><i class="m0"></i>0</span><span><i class="m1"></i>1</span><span><i class="m2"></i>2</span><span><i class="m3"></i>3 項達標</span></div>'+
     '<p class="fhmiss">'+(run?'已經連續 <b>'+run+' 週</b>達標 2 項以上，保持下去。':'先從每週兩次肌力訓練開始，有動就比沒動好。')+'</p></div>';
+  s+=fitMonthHTML();
   /* 變強了嗎: per muscle group, from each exercise's change over 3 months (or all) */
   var P=FP_PER.filter(function(x){return x[0]===91;})[0];if(!fpOk(P))P=FP_PER[4];var by={};
   (W||[]).forEach(function(x){if(x.last<addDays(t,-45))return;var c=fpChange(x.h,P);if(c.pct==null||c.kind==='new'||c.kind==='na')return;var G=FH_GROUPS.filter(function(G){return (G[2]||[G[0]]).indexOf(x.e.part)>=0;})[0];if(!G)return;(by[G[0]]=by[G[0]]||[]).push(c.pct);});
@@ -1552,6 +1556,21 @@ function fitHealthHTML(W){var t=todayKey(),ws=weekStartKey(t),w=fhWeek(ws),miss=
   s+='<button class="linkish fhmore" data-act="fpdetail">'+(ui.fpDetail?'收起每個動作的細節':'看每個動作的進步、有氧和配速 ›')+'</button>';
   return s;}
 /* tab: progress */
+/* 每月回顧: a calendar; each training day shows one icon, the part with the most exercises (then sets); cardio-only days show 有氧 */
+function fMonDay(k){var l=fLog(k);if(!l)return null;var n={},st={},ps=[];(l.s||[]).forEach(function(en){var e=exById(en.ex);if(!e||!en.sets||!en.sets.length)return;var p=e.part;if(!n[p]){n[p]=0;st[p]=0;ps.push(p);}n[p]++;st[p]+=en.sets.length;});
+  var c=(l.c||[]).length>0;if(!ps.length&&!c)return null;var top=ps.slice().sort(function(a,b){return n[b]-n[a]||st[b]-st[a];})[0]||'有氧';return {top:top,parts:ps,c:c};}
+function fitMonthHTML(){var t=todayKey(),cm=t.slice(0,7),m=ui.fmon&&ui.fmon<=cm?ui.fmon:cm,y=+m.slice(0,4),mo=+m.slice(5,7)-1;
+  var first=Object.keys(db.fit.logs).filter(function(k){return fMonDay(k);}).sort()[0]||t,pm=keyOf(new Date(y,mo-1,1)).slice(0,7),nm=keyOf(new Date(y,mo+1,1)).slice(0,7);
+  var nd=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7,c='',days=0,sd=0,cd=0,pc={};
+  for(var i=0;i<lead;i++)c+='<span class="mcd e"></span>';
+  for(var d=1;d<=nd;d++){var k=keyOf(new Date(y,mo,d)),x=k<=t?fMonDay(k):null,cls='mcd'+(k===t?' today':'')+(k>t?' fut':'')+(x?' on':'');
+    if(x){days++;if(x.parts.length)sd++;if(x.c)cd++;x.parts.forEach(function(p){pc[p]=(pc[p]||0)+1;});}
+    c+=x?'<button class="'+cls+'" data-act="fmday" data-k="'+k+'" aria-label="'+(mo+1)+'/'+d+' '+x.top+'"><span class="mdn">'+d+'</span><span class="mic">'+cyChip(x.top)+'</span></button>':'<span class="'+cls+'"><span class="mdn">'+d+'</span></span>';}
+  var pl=PARTS.filter(function(p){return pc[p];}).map(function(p){return '<span>'+p+' <b>'+pc[p]+'</b></span>';}).join('');
+  return '<div class="panel fh mcal"><div class="fh-h"><b>每月回顧</b><span class="mnav"><button class="iconbtn" data-act="fmon" data-v="'+pm+'" aria-label="上個月"'+(pm<first.slice(0,7)?' disabled':'')+'>'+I.left+'</button><em>'+y+' 年 '+(mo+1)+' 月</em><button class="iconbtn" data-act="fmon" data-v="'+nm+'" aria-label="下個月"'+(nm>cm?' disabled':'')+'>'+I.right+'</button></span></div>'+
+    '<div class="mwk">'+'一二三四五六日'.split('').map(function(w){return '<span>'+w+'</span>';}).join('')+'</div><div class="mgr">'+c+'</div>'+
+    (days?'<div class="msum"><span>練了 <b>'+days+'</b> 天</span><span>重訓 <b>'+sd+'</b> · 有氧 <b>'+cd+'</b></span></div>'+(pl?'<div class="msum">'+pl+'</div>':''):'<p class="fhmiss">這個月還沒有紀錄。</p>')+
+    '<p class="fhsrc">每天顯示動作最多的部位，點一下看那天的紀錄。下面是每個部位這個月練了幾天。</p></div>';}
 function fitProgHTML(){
   var t=todayKey(),s='',withData=db.fit.ex.map(function(e){var h=exHist(e.id);return {e:e,h:h,last:h.length?h[h.length-1].k:''};}).filter(function(x){return x.h.length;})
     .sort(function(a,b){return a.last<b.last?1:a.last>b.last?-1:0;});
@@ -2208,7 +2227,7 @@ function obFinish(){
   save();ui.ob=null;ui.date=t;ui.follow=true;go('today');render();
   toast('開始囉！完成就點一下',2400);
 }
-var APP_VER='2026.12.20-1';
+var APP_VER='2026.12.20-2';
 /* 自動備份: copies of the stored data kept on this phone — the 3 latest taken just before an update, one a day for 7 days,
    and the 2 latest taken before a restore. Shown with date and time in 設定 → 資料 → 自動備份. */
 var AUTOK=KEY+'-auto';
@@ -5232,6 +5251,8 @@ function act(a,b){
     case 'stab': ui.statTab=b.dataset.v;break;
     case 'fpsel': if(!exById(id))return;ui.fpx=id;ui.top=true;break;
     case 'fpall': ui.fpx=null;ui.top=true;break;
+    case 'fmon': if(/^\d{4}-\d{2}$/.test(b.dataset.v||''))ui.fmon=b.dataset.v;break;
+    case 'fmday': if(b.dataset.k&&b.dataset.k<=t){ui.date=b.dataset.k;ui.fitTab='log';ui.top=true;}break;
     case 'fpdetail': ui.fpDetail=!ui.fpDetail;break;
     case 'fpper': if(!FP_PER.some(function(x){return x[0]===+b.dataset.v&&fpOk(x);}))return;db.settings.fpPer=+b.dataset.v;save();break;
     case 'fpqhelp': ui.fpQ=!ui.fpQ;break;
