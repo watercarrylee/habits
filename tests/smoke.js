@@ -1440,6 +1440,16 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
         await q.click('.ftodo-w[data-id=p8] .tdrest'); d4 = await db(q); L4 = d4.fit.logs[daysAgo(0)];
         ok(L4.s.some(x => x.ex === 'r2' && x.sets.length === 1 && x.sets[0][0] === w1), 'plan edit: 休 logs the first set at the planned weight'); }
       await done(q, 'set by set'); }
+    { const exm = [{ id: 's1', name: '肩推機', eq: '器械', part: '肩', sub: '前束', mode: 'wr', unit: 'kg' }, { id: 's2', name: '側平舉', eq: '啞鈴', part: '肩', sub: '中束', mode: 'wr', unit: 'kg' }, { id: 's3', name: '臉拉', eq: '滑輪', part: '肩', sub: '後束', mode: 'wr', unit: 'kg' }];
+      const q = await page(b, { 'habit-tracker-v1': { v: 1, settings: { onboarded: true, fit: true }, habits: [], logs: {}, rewards: [], redeemed: [], fit: { ex: exm, logs: { [daysAgo(5)]: { s: [{ id: 'm0', ex: 's3', sets: [[10, 12]] }] }, [daysAgo(0)]: { s: [{ id: 'm1', ex: 's1', sets: [[20, 10]] }], todo: [{ id: 'q2', ex: 's2' }], pt: 2 } }, ctypes: [] } } });
+      await q.click('#fitTab');
+      const cv = await q.$$eval('.mcov .mcv', e => e.map(x => (x.classList.contains('off') ? '-' : '+') + x.innerText.split('\n')[0]));
+      ok(cv.join() === '+前束,+中束,-後束', 'muscles: 肩 shows 前束/中束 covered, 後束 missing (' + cv.join() + ')');
+      ok((await q.$eval('.fcard[data-act=fedit] .mc.p', e => e.textContent).catch(() => '')) === '前束' && (await q.$eval('.ftodo .mc.p', e => e.textContent).catch(() => '')) === '中束' && !!(await q.$('.ftodo .fsets .tdkind')), 'muscles: cards show their muscle next to the name, 孤立/多關節 on the second line');
+      ok((await q.$eval('.mmiss', e => e.innerText).catch(() => '')).includes('補後束') && !!(await q.$('.mmiss [data-act=fmusadd][data-id=s3]')), 'muscles: suggests 臉拉 for the missing 後束');
+      await q.click('.mmiss [data-act=fmusadd]'); const dm = await db(q);
+      ok(dm.fit.logs[daysAgo(0)].todo.some(x => x.ex === 's3') && !(await q.$('.mcov .mcv.off')) && !(await q.$('.mmiss')), 'muscles: ＋ adds it to the plan and the row fills in');
+      await done(q, 'muscles'); }
     await done(p, 'week table');
   }
 
