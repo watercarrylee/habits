@@ -1609,6 +1609,12 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     { const ht = await p.innerText('.fh'); ok(/本週健康達標/.test(ht) && /150 分/.test(ht) && /肌力訓練/.test(ht) && /主要肌群/.test(ht) && /這週還沒練/.test(ht), 'health: weekly WHO targets panel');
       ok(/持續度/.test(await p.innerText('#main')) && (await p.$$('.fhw')).length === 8, 'health: 8-week consistency strip');
       ok(await p.$eval('.fhs', e => /胸/.test(e.innerText) && /\+\d+%/.test(e.innerText)).catch(() => false), 'health: per-group strength shows a median %'); }
+    { const k3 = daysAgo(3); if (k3.slice(0, 7) !== daysAgo(0).slice(0, 7)) await p.click('.mcal [data-act=fmon]');
+      const mc = await p.$eval('.mcal [data-act=fmday][data-k="' + k3 + '"] .cyp', e => e.dataset.p).catch(() => '');
+      ok(mc === '胸' && /每月回顧/.test(await p.innerText('.mcal')) && /胸 <b>|胸\s*\d/.test(await p.innerText('.mcal')), 'month review: a day shows its main part (胸: 2 exercises beat 背: 1) and the month counts (' + mc + ')');
+      ok(await p.$eval('.mcal [data-act=fmon][aria-label=下個月]', e => e.disabled), 'month review: cannot go past this month');
+      await p.click('.mcal [data-act=fmday][data-k="' + k3 + '"]'); ok(!!(await p.$('.fcard[data-act=fedit]')) && /臥推/.test(await p.innerText('main')), 'month review: tapping a day opens that day\'s log');
+      await p.click('[data-act=ftab][data-v=prog]'); }
     ok(await p.$eval('.fpt[data-id=e1]', e => e.classList.contains('up') && /↑ 20%/.test(e.innerText)), 'progress: tile shows a 3-month change (+20%)');
     ok(await p.$eval('.fpt[data-id=e2]', e => e.classList.contains('flat')) && await p.$eval('.fpt[data-id=e3]', e => /新/.test(e.innerText)), 'progress: flat and new tiles');
     ok(await p.$eval('[data-act=fpper][data-v="182"]', e => e.disabled) && /紀錄滿 6 個月後/.test(await p.innerText('.fpov')), 'progress: periods longer than your records are greyed out');
