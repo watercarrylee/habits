@@ -1450,6 +1450,16 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
       await q.click('.mmiss [data-act=fmusadd]'); const dm = await db(q);
       ok(dm.fit.logs[daysAgo(0)].todo.some(x => x.ex === 's3') && !(await q.$('.mcov .mcv.off')) && !(await q.$('.mmiss')), 'muscles: ＋ adds it to the plan and the row fills in');
       await done(q, 'muscles'); }
+    { const exc = [{ id: 'c1', name: '彎舉', eq: '啞鈴', part: '二頭', mode: 'wr', unit: 'kg' }, { id: 'c2', name: '腿彎舉', eq: '器械', part: '腿', mode: 'wr', unit: 'kg' }];
+      const q = await page(b, { 'habit-tracker-v1': { v: 1, settings: { onboarded: true, fit: true }, habits: [], logs: {}, rewards: [], redeemed: [], fit: { ex: exc, logs: { [daysAgo(0)]: { s: [{ id: 'k1', ex: 'c1', sets: [[8, 10], [8, 10], [8, 10]] }], c: [{ id: 'k3', type: '跑步', min: 20 }], todo: [{ id: 'k2', ex: 'c2' }], pt: 3 } }, ctypes: [] } } });
+      await q.click('#fitTab');
+      const first = await q.$eval('main .sec .sec-t', e => e.textContent).catch(() => '');
+      const rows = await q.$$eval('.fdone', e => e.map(x => x.innerText.replace(/\n/g, ' ')));
+      ok(first === '重訓 · 腿' && rows.length === 2 && /重訓 · 二頭 1 個動作 · 3 組/.test(rows[0]) && /有氧 跑步/.test(rows[1]) && !!(await q.$('.fdsep')), 'fold: parts with 待做 first, finished parts fold under 已完成 (' + first + ' | ' + rows.join(' | ') + ')');
+      ok(!(await q.$('.fcard[data-act=fedit]')), 'fold: folded parts hide their cards');
+      await q.click('.fdone[data-v=二頭]'); ok(!!(await q.$('.fcard[data-act=fedit][data-id=k1]')) && !!(await q.$('[data-act=fsecopen][data-v=二頭].secsort')), 'fold: tap opens it, with 收起');
+      await q.click('.secsort[data-act=fsecopen][data-v=二頭]'); ok(!!(await q.$('.fdone[data-v=二頭]')), 'fold: 收起 folds it again');
+      await done(q, 'fold finished parts'); }
     await done(p, 'week table');
   }
 
@@ -1643,6 +1653,8 @@ const done = async (p, name) => { ok(!p.errs.length, name + ': no page errors ' 
     await p.click('[data-act=fmanual]'); await p.click('[data-act=fst][data-n="-5"]'); await p.click('#sheet [data-act=closesheet]'); d = await db(p); ok(!(d.logs[T0] && d.logs[T0].h && d.logs[T0].h.s1), 'stretch: dropping below the target unchecks');
     await p.click('[data-act=ftpick]'); ok(!(await db(p)).settings.ftStart && (await p.$$('.ftpick [data-act=ftstart]')).length === 3, 'timer: asks what you do first, clock not started yet');
     await p.click('[data-act=ftstart][data-v=s]'); d = await db(p); ok(d.settings.ftStart > 0 && d.settings.ftSeg === 's', 'timer: switch to 伸展');
+    { const mn = await p.evaluate(async () => { const m = document.getElementById('main'), pad = document.createElement('div'); pad.style.height = '3000px'; m.appendChild(pad); m.scrollTop = 400; m.dispatchEvent(new Event('scroll')); await new Promise(r => setTimeout(r, 50)); const a = document.querySelector('.ftbar').classList.contains('mini'); m.scrollTop = 0; m.dispatchEvent(new Event('scroll')); await new Promise(r => setTimeout(r, 50)); const z = document.querySelector('.ftbar').classList.contains('mini'); pad.remove(); return a && !z; });
+      ok(mn, 'timer: bar shrinks to one line when scrolled down, back at the top'); }
     await p.click('.ftbar [data-act=ftend]'); ok(/結束訓練/.test(await p.innerText('#sheet')), 'timer: 結束 asks to confirm the minutes');
     for (let i = 0; i < 4; i++) await p.click('[data-act=ftadj][data-v=s][data-n="1"]'); await p.click('[data-act=ftadj][data-v=c][data-n="1"]'); await p.click('[data-act=ftadj][data-v=c][data-n="1"]');
     ok(/伸展 10 分鐘\s*已達成/.test(await p.innerText('#sheet')), 'timer: sheet previews the linked habits');
